@@ -92,7 +92,9 @@ The **Cleanup GitHub Actions runs** workflow is manual. Select one mode:
 
 The workflow starts in dry-run mode. Review its run summary first. To delete runs, set `dry_run` to `false` and enter `DELETE` in the confirmation field. The cleanup excludes the current cleanup run and all queued or running workflows. Deleting a workflow run also removes its logs and artifacts. It does not delete Actions caches.
 
-The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Only configuration tests are implemented today; backend, mapper, VISE, game and hardware test groups are planned and documented there.\n\n## Current implementation
+The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Only configuration tests are implemented today; backend, mapper, VISE, game and hardware test groups are planned and documented there.
+
+## Current implementation
 
 - [x] Initial repository structure.
 - [x] CMake build entry point.
