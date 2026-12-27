@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/SteamControllerVI/config/schema.json",
+  "title": "SteamControllerVI configuration",
+  "type": "object",
+  "required": ["schema_version", "active_profile", "profiles"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "active_profile": { "type": "string", "minLength": 1 },
+    "profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "left_touchpad": {
+            "type": "object",
+            "required": ["mode", "deadzone"],
+            "properties": {
+              "mode": { "enum": ["disabled", "dpad", "mouse", "joystick"] },
+              "deadzone": { "type": "number", "minimum": 0, "maximum": 0.95 }
+            },
+            "additionalProperties": false
+          },
+          "right_touchpad": {
+            "type": "object",
+            "required": ["mode", "sensitivity_x", "sensitivity_y", "deadzone", "invert_x", "invert_y"],
+            "properties": {
+              "mode": { "enum": ["disabled", "dpad", "mouse", "joystick"] },
+              "sensitivity_x": { "type": "number", "minimum": 0, "maximum": 10 },
+              "sensitivity_y": { "type": "number", "minimum": 0, "maximum": 10 },
+              "deadzone": { "type": "number", "minimum": 0, "maximum": 0.95 },
+              "invert_x": { "type": "boolean" },
+              "invert_y": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          },
+          "gyro": {
+            "type": "object",
+            "required": ["enabled", "activation", "sensitivity_x", "sensitivity_y", "deadzone", "invert_x", "invert_y"],
+            "properties": {
+              "enabled": { "type": "boolean" },
+              "activation": { "enum": ["off", "always_on", "while_touching_right_pad", "while_aiming"] },
+              "sensitivity_x": { "type": "number", "minimum": 0, "maximum": 10 },
+              "sensitivity_y": { "type": "number", "minimum": 0, "maximum": 10 },
+              "deadzone": { "type": "number", "minimum": 0, "maximum": 0.95 },
+              "invert_x": { "type": "boolean" },
+              "invert_y": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          },
+          "rear_paddles": {
+            "type": "object",
+            "required": ["left_enabled", "right_enabled", "left_action", "right_action"],
+            "properties": {
+              "left_enabled": { "type": "boolean" },
+              "right_enabled": { "type": "boolean" },
+              "left_action": { "type": "string" },
+              "right_action": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "haptics": {
+            "type": "object",
+            "required": ["enabled", "intensity"],
+            "properties": {
+              "enabled": { "type": "boolean" },
+              "intensity": { "type": "number", "minimum": 0, "maximum": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
