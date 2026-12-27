@@ -353,6 +353,16 @@ VISE Luau input API и SDL Gamepad API, рассмотренные в докум
 - [ ] Warnings as errors проходят.
 - [ ] Debug и Release конфигурации собираются.
 
+### GitHub Actions
+
+- CI checks out the VISE public SDK header at a fixed commit.
+- CI builds the plugin and native tests on Windows x64.
+- CI runs CTest before it stages or uploads the artifact.
+- The `SteamControllerVI-windows-x64` artifact contains the `.asi` file, default configuration, schema and license notices.
+- Artifact retention is 14 days.
+- The manual cleanup workflow previews matching completed runs by default. Deletion requires `dry_run=false` and the exact confirmation `DELETE`.
+- Cleanup modes are: all completed runs, failed runs, or completed runs created more than 24 hours ago.
+
 ### Device
 - [ ] Connection modes, заявленные в release, пройдены.
 - [ ] Buttons/sticks/triggers проверены.
