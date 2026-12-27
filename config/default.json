@@ -1,38 +1,76 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
+  "global_enabled": true,
   "active_profile": "default",
+  "auto_profile_enabled": false,
+  "diagnostics_enabled": false,
   "profiles": {
     "default": {
       "left_touchpad": {
+        "enabled": true,
         "mode": "dpad",
-        "deadzone": 0.08
-      },
-      "right_touchpad": {
-        "mode": "mouse",
+        "algorithm": "radial",
         "sensitivity_x": 1.0,
         "sensitivity_y": 1.0,
         "deadzone": 0.08,
+        "smoothing": 0.0,
+        "click_required": false,
+        "eight_way": true
+      },
+      "right_touchpad": {
+        "enabled": true,
+        "mode": "mouse_look",
+        "sensitivity_x": 1.0,
+        "sensitivity_y": 1.0,
+        "deadzone": 0.0,
+        "smoothing": 0.10,
+        "acceleration": 0.0,
         "invert_x": false,
-        "invert_y": false
+        "invert_y": false,
+        "max_step": 8.0
       },
       "gyro": {
         "enabled": true,
-        "activation": "while_aiming",
+        "activation": "while_touching_right_pad",
         "sensitivity_x": 1.0,
         "sensitivity_y": 1.0,
         "deadzone": 0.02,
+        "smoothing": 0.10,
         "invert_x": false,
-        "invert_y": false
+        "invert_y": false,
+        "calibration_seconds": 1.0
       },
       "rear_paddles": {
-        "left_enabled": true,
-        "right_enabled": true,
-        "left_action": "sprint",
-        "right_action": "jump"
+        "left_upper": {
+          "enabled": true,
+          "action": "none",
+          "activation": "press",
+          "modifier": null
+        },
+        "left_lower": {
+          "enabled": true,
+          "action": "none",
+          "activation": "press",
+          "modifier": null
+        },
+        "right_upper": {
+          "enabled": true,
+          "action": "none",
+          "activation": "press",
+          "modifier": null
+        },
+        "right_lower": {
+          "enabled": true,
+          "action": "none",
+          "activation": "press",
+          "modifier": null
+        }
       },
       "haptics": {
         "enabled": true,
-        "intensity": 0.7
+        "mode": "basic_rumble",
+        "intensity": 0.7,
+        "duration_ms": 40
       }
     }
   }

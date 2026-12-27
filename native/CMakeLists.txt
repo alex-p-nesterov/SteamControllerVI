@@ -8,6 +8,10 @@ target_include_directories(SteamControllerVI PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
+target_link_libraries(SteamControllerVI PRIVATE
+    nlohmann_json::nlohmann_json
+)
+
 target_compile_features(SteamControllerVI PRIVATE cxx_std_20)
 set_target_properties(SteamControllerVI PROPERTIES
     CXX_EXTENSIONS OFF
