@@ -1,0 +1,164 @@
+name: Cleanup GitHub Actions runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Which completed workflow runs to delete
+        type: choice
+        required: true
+        default: older_than_1_day
+        options:
+          - all
+          - failed
+          - older_than_1_day
+      dry_run:
+        description: Preview matching runs without deleting them
+        type: boolean
+        required: true
+        default: true
+      confirmation:
+        description: Type DELETE when dry_run is false
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  actions: write
+
+concurrency:
+  group: cleanup-github-actions-runs
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Delete selected completed workflow runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Preview or delete workflow runs
+        uses: actions/github-script@v7
+        env:
+          CLEANUP_MODE: ${{ inputs.mode }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const mode = process.env.CLEANUP_MODE;
+            const dryRun = process.env.DRY_RUN !== "false";
+            const confirmation = process.env.CONFIRMATION;
+
+            const allowedModes = new Set(["all", "failed", "older_than_1_day"]);
+            if (!allowedModes.has(mode)) {
+              core.setFailed(`Unsupported cleanup mode: ${mode}`);
+              return;
+            }
+
+            if (!dryRun && confirmation !== "DELETE") {
+              core.setFailed('Deletion is blocked. Set confirmation to exactly "DELETE".');
+              return;
+            }
+
+            const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+            const allRuns = await github.paginate(
+              github.rest.actions.listWorkflowRunsForRepo,
+              { owner, repo, per_page: 100 }
+            );
+
+            const matches = allRuns.filter((run) => {
+              // Do not delete the cleanup run itself or any queued/running workflow.
+              if (run.id === Number(context.runId) || run.status !== "completed") {
+                return false;
+              }
+
+              if (mode === "all") {
+                return true;
+              }
+              if (mode === "failed") {
+                return run.conclusion === "failure";
+              }
+              return new Date(run.created_at).getTime() < cutoff;
+            });
+
+            const label = {
+              all: "all completed workflow runs",
+              failed: "failed workflow runs (conclusion=failure)",
+              older_than_1_day: "completed workflow runs created more than 24 hours ago"
+            }[mode];
+
+            core.summary
+              .addHeading("GitHub Actions cleanup")
+              .addRaw(`Mode: **${label}**  \n`)
+              .addRaw(`Mode: **${dryRun ? "DRY RUN — no data deleted" : "DELETE"}**  \n`)
+              .addRaw(`Matching runs: **${matches.length}**  \n`);
+
+            const preview = matches.slice(0, 100).map((run) => [
+              String(run.id),
+              run.name || run.display_title || "(unnamed)",
+              run.conclusion || run.status,
+              new Date(run.created_at).toISOString(),
+              run.html_url
+            ]);
+
+            if (preview.length > 0) {
+              core.summary.addTable([
+                [
+                  { data: "Run ID", header: true },
+                  { data: "Workflow", header: true },
+                  { data: "Result", header: true },
+                  { data: "Created (UTC)", header: true },
+                  { data: "URL", header: true }
+                ],
+                ...preview
+              ]);
+            }
+            if (matches.length > preview.length) {
+              core.summary.addRaw(`Preview limited to the first ${preview.length} runs.\n`);
+            }
+
+            if (dryRun) {
+              core.info(`Dry run: ${matches.length} completed run(s) match. Nothing was deleted.`);
+              await core.summary.write();
+              return;
+            }
+
+            let deleted = 0;
+            const errors = [];
+
+            for (const run of matches) {
+              try {
+                await github.rest.actions.deleteWorkflowRun({
+                  owner,
+                  repo,
+                  run_id: run.id
+                });
+                deleted += 1;
+                core.info(`Deleted run ${run.id}: ${run.name || run.display_title || "(unnamed)"}`);
+              } catch (error) {
+                errors.push({ id: run.id, message: error.message });
+                core.error(`Could not delete run ${run.id}: ${error.message}`);
+              }
+            }
+
+            core.summary
+              .addHeading("Deletion result")
+              .addRaw(`Deleted: **${deleted}**  \n`)
+              .addRaw(`Errors: **${errors.length}**  \n`);
+
+            if (errors.length > 0) {
+              core.summary.addTable([
+                [
+                  { data: "Run ID", header: true },
+                  { data: "Error", header: true }
+                ],
+                ...errors.map((error) => [String(error.id), error.message])
+              ]);
+            }
+
+            await core.summary.write();
+
+            if (errors.length > 0) {
+              core.setFailed(`Deleted ${deleted} run(s), but ${errors.length} deletion(s) failed.`);
+            }
