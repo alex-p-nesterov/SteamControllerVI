@@ -1,7 +1,6 @@
 add_library(SteamControllerVI MODULE
     src/plugin.cpp
     src/controller_config.cpp
-    src/config_json.cpp
 )
 
 target_include_directories(SteamControllerVI PRIVATE
