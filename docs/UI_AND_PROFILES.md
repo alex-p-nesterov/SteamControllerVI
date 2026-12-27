@@ -300,27 +300,24 @@ Unknown enum value:
 
 ## 8. Schema v1 to v2 migration
 
-Current repository schema v1 has:
-- left_touchpad.mode and deadzone;
-- right_touchpad.mode, sensitivity, deadzone, inversion;
-- gyro fields;
-- rear_paddles.left_enabled/right_enabled, left_action/right_action;
-- haptics.enabled/intensity.
+The native implementation in `native/src/controller_config.cpp` accepts both schema versions. A successful v1 parse returns a v2 in-memory model and sets the migration flag. The caller must persist the result only when parsing and native validation succeed.
 
-Migration rules:
-1. Read schema_version.
-2. If version is 1, create four paddle slots.
-3. Map legacy left_action to left_lower or the legacy physical mapping confirmed by previous release. Do not assume which paddle it represented if history did not define it.
-4. Map legacy right_action similarly.
-5. Keep old enabled flags as compatibility inputs only until migration is successful.
-6. For unmapped paddles, set action none.
-7. Copy left/right enabled flags to the corresponding side's two paddle enabled values only if the legacy semantics meant side enable. Otherwise require manual choice.
-8. Add new settings with documented defaults.
-9. Set schema_version = 2.
-10. Validate the migrated config.
-11. Save only after successful validation.
+The old repository schema v1 stores one action and one enabled flag per side. The implemented migration is explicit:
 
-Because schema v1 uses one action per side, migration cannot infer four distinct actions. It must not duplicate a single old action onto both paddles on that side unless that is an explicit product decision. Safest default: keep the legacy action on one documented paddle and set the other to none, or ask user to review migration.
+1. Copy each side's enabled flag to both paddles on that side.
+2. Preserve `left_action` on `left_lower` and `right_action` on `right_lower`.
+3. Set `left_upper` and `right_upper` actions to `none`.
+4. Preserve old touchpad, gyro and haptics values where an equivalent v2 setting exists.
+5. Map legacy right-touchpad `mouse` to `mouse_look`.
+6. Map legacy gyro `always_on` to `always`.
+7. Reject unsupported legacy modes instead of silently changing their meaning.
+8. Validate the complete migrated model before returning success.
+
+The old format cannot tell which physical paddle held the side-level action. Mapping the action to the lower paddle is a documented deterministic rule, not a claim about the previous physical mapping. The parser returns a warning so the user can review it.
+
+A saved `while_aiming` gyro preference is preserved. The migration warning states that the runtime must still mark this activation mode unavailable until a verified GTA VI aim-state source exists.
+
+See [Configuration core implementation](CONFIGURATION_IMPLEMENTATION.md) for the parser limits, dependency pin and test coverage.
 
 ## 9. Native / Luau Event Bus contract
 
