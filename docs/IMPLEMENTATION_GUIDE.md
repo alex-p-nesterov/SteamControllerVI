@@ -35,11 +35,11 @@ SteamControllerVI — Windows x64 мод для GTA VI, загружаемый V
 | CMakeLists.txt | Корневой CMake, C++20, VISE SDK include path, tests option | Добавить версионированный SDL3 dependency |
 | native/CMakeLists.txt | Сборка SteamControllerVI.asi из plugin.cpp и controller_config.cpp | Подключить backend, mapper, VISE bridge |
 | native/src/plugin.cpp | Минимальные init/shutdown, tick registration, log | Добавить event bridge, lifecycle, backend ownership, статус |
-| native/include/controller_config.hpp | Базовые enum и структуры TouchpadMode, GyroActivation, AxisSettings, ControllerConfig | Расширить модель 4 paddles, профили, response curve, режимы, validation |
-| native/src/controller_config.cpp | Пустой модуль | Реализовать validation, defaults, enum mapping, migration helpers |
-| config/default.json | Schema v1, default profile, 2 задних action slot | Перейти на schema v2 с четырьмя независимыми paddles |
+| native/include/controller_config.hpp | Typed schema v2 model: global settings, named profiles, both touchpads, gyro, 4 paddles and haptics | Extend only when mapper/runtime requirements need more fields |
+| native/src/controller_config.cpp | Defaults, strict native validation, JSON parse/serialize and v1 → v2 migration | Keep model/parser tests in sync with any schema change |
+| config/default.json | Canonical schema v2 default profile with four independent paddle bindings | Keep it aligned with config/schema.json and C++ model |
 | luau/main.luau | Placeholder | Сделать UI Kit page и config persistence / event bridge |
-| tests/controller_config_tests.cpp | Проверяет только несколько default значений | Unit tests для validation, mapping, D-pad, touchpad, gyro, migrations |
+| tests/controller_config_tests.cpp | Defaults, v2 round-trip, v1 migration, strict schema/type/range checks | Add Mapper, sensor and backend tests in their implementation stages |
 | docs/ | Документация до этой работы отсутствовала | Добавлены файлы этого документационного набора |
 
 Не менять файл только ради красивой архитектуры. Разбивать модули, когда появится функциональность и тесты.
