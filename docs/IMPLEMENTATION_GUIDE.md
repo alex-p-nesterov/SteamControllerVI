@@ -1,6 +1,6 @@
 # SteamControllerVI — полное руководство по реализации
 
-Дата технической проверки: 2026-12-27. Документ описывает архитектуру и технические контракты. Реальный статус и порядок работ указаны в [Roadmap разработки](ROADMAP.md).
+Дата технической проверки: 2026-12-27. Документ описывает архитектуру и технические контракты. Реальный статус и порядок работ указаны в [Roadmap разработки](ROADMAP.md). Структура и соглашения для тестов описаны в [tests/README.md](../tests/README.md).
 
 ## 1. Цель и границы проекта
 
@@ -342,11 +342,13 @@ target_compile_definitions(SteamControllerVI PRIVATE SCVI_HAS_SDL3=1)
 
 - Создать C++20 typed configuration model и schema v2.
 - Реализовать defaults, strict validation, JSON parse/serialize и schema v1 migration.
-- Добавить JSON Schema, canonical default config и unit tests.
+- Добавить JSON Schema и canonical default config.
+- Создать общий C++ test runner, перевести config tests на его assertions и зарегистрировать suite в CTest.
+- Запустить portable native tests под AddressSanitizer и UndefinedBehaviorSanitizer в CI.
 - Закрепить nlohmann/json 3.12.0 и SHA-256 dependency verification.
 - Сохранить минимальный VISE plugin lifecycle.
 
-Exit criteria: config tests проходят; schema, default JSON и C++ model согласованы. Этап выполнен в main. Build/load smoke test остаётся частью release validation.
+Exit criteria: config tests проходят на MSVC и Clang ASan/UBSan; schema, default JSON и C++ model согласованы. Этап выполнен в main. Build/load smoke test остаётся частью release validation.
 
 ### Phase 1 — Device discovery POC
 
