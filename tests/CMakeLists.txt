@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 
 set(SCVI_TEST_SOURCES
     test_main.cpp
-    unit/config/unit/config/controller_config_tests.cpp
+    unit/config/controller_config_tests.cpp
     ../native/src/controller_config.cpp
 )
 
