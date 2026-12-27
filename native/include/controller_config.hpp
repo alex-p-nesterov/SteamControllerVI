@@ -150,12 +150,12 @@ struct ConfigLoadResult {
 [[nodiscard]] ConfigValidationResult validate_config(const ControllerConfig& config);
 
 // Accepts schema v1 and v2 JSON. A successful v1 load returns a v2 in-memory model.
-[[nodiscard]] ConfigLoadResult parse_config_json(std::string_view json) noexcept;
+[[nodiscard]] ConfigLoadResult parse_config_json(std::string_view json);
 
 // Returns nullopt when validation fails. The optional error output receives all issues.
 [[nodiscard]] std::optional<std::string> serialize_config_json(
     const ControllerConfig& config,
-    std::vector<ConfigIssue>* errors = nullptr) noexcept;
+    std::vector<ConfigIssue>* errors = nullptr);
 
 [[nodiscard]] const char* to_string(LeftTouchpadMode value) noexcept;
 [[nodiscard]] const char* to_string(RightTouchpadMode value) noexcept;
