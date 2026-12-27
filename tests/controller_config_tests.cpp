@@ -39,6 +39,29 @@ void replace_once(std::string& value, std::string_view from, std::string_view to
     }
 }
 
+
+void replace_number_after_key(
+    std::string& value, std::string_view key, std::string_view replacement)
+{
+    const std::string token = "\\"" + std::string(key) + "\\":";
+    const auto key_position = value.find(token);
+    CHECK(key_position != std::string::npos);
+    if (key_position == std::string::npos) {
+        return;
+    }
+
+    const auto number_start = value.find_first_of("-0123456789", key_position + token.size());
+    CHECK(number_start != std::string::npos);
+    if (number_start == std::string::npos) {
+        return;
+    }
+
+    const auto number_end = value.find_first_not_of("0123456789.eE+-", number_start);
+    value.replace(number_start,
+                  number_end == std::string::npos ? std::string::npos : number_end - number_start,
+                  std::string(replacement));
+}
+
 void test_defaults()
 {
     const scvi::ControllerConfig config = scvi::default_config();
@@ -228,7 +251,7 @@ void test_invalid_json_and_schema()
     CHECK(has_issue(unknown.issues, "unexpected"));
 
     std::string out_of_range = *valid_json;
-    replace_once(out_of_range, R"("deadzone": 0.08)", R"("deadzone": 0.8)");
+    replace_number_after_key(out_of_range, "deadzone", "0.8");
     const auto invalid_range = scvi::parse_config_json(out_of_range);
     CHECK(!invalid_range.success);
     CHECK(has_issue(invalid_range.issues, "deadzone"));
