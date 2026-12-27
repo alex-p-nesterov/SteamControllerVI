@@ -43,7 +43,7 @@ void replace_once(std::string& value, std::string_view from, std::string_view to
 void replace_number_after_key(
     std::string& value, std::string_view key, std::string_view replacement)
 {
-    const std::string token = "\\"" + std::string(key) + "\\":";
+    const std::string token = std::string(R"(")") + std::string(key) + R"(":)";
     const auto key_position = value.find(token);
     CHECK(key_position != std::string::npos);
     if (key_position == std::string::npos) {
