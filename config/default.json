@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "active_profile": "default",
+  "profiles": {
+    "default": {
+      "left_touchpad": {
+        "mode": "dpad",
+        "deadzone": 0.08
+      },
+      "right_touchpad": {
+        "mode": "mouse",
+        "sensitivity_x": 1.0,
+        "sensitivity_y": 1.0,
+        "deadzone": 0.08,
+        "invert_x": false,
+        "invert_y": false
+      },
+      "gyro": {
+        "enabled": true,
+        "activation": "while_aiming",
+        "sensitivity_x": 1.0,
+        "sensitivity_y": 1.0,
+        "deadzone": 0.02,
+        "invert_x": false,
+        "invert_y": false
+      },
+      "rear_paddles": {
+        "left_enabled": true,
+        "right_enabled": true,
+        "left_action": "sprint",
+        "right_action": "jump"
+      },
+      "haptics": {
+        "enabled": true,
+        "intensity": 0.7
+      }
+    }
+  }
+}
