@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://example.invalid/SteamControllerVI/config/schema.json",
+  "$id": "https://raw.githubusercontent.com/alex-p-nesterov/SteamControllerVI/main/config/schema.json",
   "title": "SteamControllerVI configuration",
   "type": "object",
   "additionalProperties": false,
