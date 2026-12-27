@@ -174,10 +174,19 @@ std::uint32_t read_uint32(
         return fallback;
     }
 
-    const auto number = value->get<std::int64_t>();
-    if (number < 0 ||
-        static_cast<std::uint64_t>(number) >
-            static_cast<std::uint64_t>(std::numeric_limits<std::uint32_t>::max())) {
+    std::uint64_t number = 0U;
+    if (value->is_number_unsigned()) {
+        number = value->get<std::uint64_t>();
+    } else {
+        const auto signed_number = value->get<std::int64_t>();
+        if (signed_number < 0) {
+            add_issue(issues, child_path(path, key), "must be between 0 and 4294967295");
+            return fallback;
+        }
+        number = static_cast<std::uint64_t>(signed_number);
+    }
+
+    if (number > static_cast<std::uint64_t>(std::numeric_limits<std::uint32_t>::max())) {
         add_issue(issues, child_path(path, key), "must be between 0 and 4294967295");
         return fallback;
     }
@@ -901,12 +910,22 @@ ConfigLoadResult parse_config_json(std::string_view json) noexcept
             return result;
         }
 
-        const auto version = version_it->get<std::int64_t>();
-        if (version == 1) {
-            return parse_v1(root);
-        }
-        if (version == static_cast<std::int64_t>(kCurrentConfigSchemaVersion)) {
-            return parse_v2(root);
+        if (version_it->is_number_unsigned()) {
+            const auto version = version_it->get<std::uint64_t>();
+            if (version == 1U) {
+                return parse_v1(root);
+            }
+            if (version == static_cast<std::uint64_t>(kCurrentConfigSchemaVersion)) {
+                return parse_v2(root);
+            }
+        } else {
+            const auto version = version_it->get<std::int64_t>();
+            if (version == 1) {
+                return parse_v1(root);
+            }
+            if (version == static_cast<std::int64_t>(kCurrentConfigSchemaVersion)) {
+                return parse_v2(root);
+            }
         }
 
         add_issue(result.issues, "$.schema_version", "unsupported configuration schema version");
