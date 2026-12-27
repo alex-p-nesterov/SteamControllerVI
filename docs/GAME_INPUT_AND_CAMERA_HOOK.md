@@ -184,7 +184,7 @@ bool is_supported_game_image(const vise_host_api_v1* host)
         return false;
     }
 
-    return image.image_size > kLookPullRva;
+    return image.image_size >= kLookPullRva + sizeof(kLookPullPrologue);
 }
 ~~~
 
