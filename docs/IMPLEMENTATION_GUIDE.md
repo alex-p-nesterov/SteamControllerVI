@@ -336,16 +336,15 @@ target_compile_definitions(SteamControllerVI PRIVATE SCVI_HAS_SDL3=1)
 
 ## 9. Последовательность разработки
 
-### Phase 0 — Baseline build and repo hygiene
+### Phase 0 — Native foundation and configuration (implemented)
 
-- Установить VISE SDK и подтвердить Windows x64.
-- Собрать исходный scaffold.
-- Выполнить CTest.
-- Проверить загрузку минимального .asi.
-- Убедиться, что plugin unload/reload не ломает VISE.
-- Зафиксировать точный VISE runtime version и ABI.
+- Создать C++20 typed configuration model и schema v2.
+- Реализовать defaults, strict validation, JSON parse/serialize и schema v1 migration.
+- Добавить JSON Schema, canonical default config и unit tests.
+- Закрепить nlohmann/json 3.12.0 и SHA-256 dependency verification.
+- Сохранить минимальный VISE plugin lifecycle.
 
-Exit criteria: повторяемый Release build; чистый load/unload; тесты проходят.
+Exit criteria: config tests проходят; schema, default JSON и C++ model согласованы. Этап выполнен в main. Build/load smoke test остаётся частью release validation.
 
 ### Phase 1 — Device discovery POC
 
