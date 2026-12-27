@@ -39,7 +39,7 @@ Migration is therefore deterministic and loss-aware:
 4. Preserve touchpad, gyro, and haptics values where there is an equivalent v2 setting.
 5. Map legacy right touchpad `mouse` to `mouse_look`, and legacy gyro `always_on` to `always`.
 6. Reject legacy modes that have no unambiguous v2 equivalent.
-7. Emit warnings describing the paddle mapping and the preserved `while_aiming` setting.
+7. Emit a warning describing the paddle mapping, and emit an additional warning when a `while_aiming` preference is preserved.
 
 The migration keeps a saved `while_aiming` preference. It does not claim that the target game build provides a verified aim-state source. A later runtime activation gate must disable that mode and report it as unavailable until the source is verified.
 
