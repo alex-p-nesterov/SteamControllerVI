@@ -14,12 +14,25 @@
 - defaults, строгая native validation, JSON parsing и serialization;
 - миграция schema v1 → v2 в памяти;
 - JSON Schema и канонический `config/default.json`;
-- тесты defaults, validation, v2 round-trip, v1 migration и файлов схемы;
+- переиспользуемый C++ test runner с регистрацией test cases и assertion macros;
+- config unit tests: defaults, validation, v2 round-trip, v1 migration и canonical files;
+- CTest target и отдельный Linux CI job с AddressSanitizer и UndefinedBehaviorSanitizer;
 - закреплённая зависимость nlohmann/json 3.12.0 с проверкой SHA-256.
 
 Это не означает, что контроллер уже обнаруживается или управляет игрой.
 
 **Не реализовано:** SDL3/HID backend, device discovery, нормализованное состояние, Mapper, GameControlSink, camera hook, Event Bus bridge, Luau UI и hardware integration.
+
+### Тестовая инфраструктура
+
+Основа уже добавлена в `tests/`:
+- `test_support/test_framework.hpp` — лёгкий test runner без сторонней test framework dependency;
+- `test_main.cpp` — единая точка запуска;
+- `unit/config/controller_config_tests.cpp` — существующие config tests переведены на общий runner;
+- `tests/CMakeLists.txt` — единый список test sources, CTest registration и опциональные sanitizers;
+- `tests/README.md` — структура, правила и план тестов для будущих модулей.
+
+CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Пока реальные unit tests покрывают только configuration module. Остальные слои описаны как план, а не как существующие проверки.
 
 ## План этапов
 
@@ -32,6 +45,12 @@
 - Открыть устройство и получить name, identity, mapping и доступные capabilities.
 - Проверить USB-C, Puck 2.4 GHz и Bluetooth.
 - Проверить Steam Client running/closed, disconnect и reconnect.
+
+**План тестирования**
+- Unit: device selection logic получает список описаний устройств и выбирает допустимое устройство без SDL handle.
+- Contract: fake backend проверяет open/update/close и обработку ошибок, когда появится `IInputBackend`.
+- SDL integration: no-device, virtual gamepad, open failure, device removed и reconnect.
+- Hardware: реальные USB-C, Puck 2.4 GHz и Bluetooth. Virtual gamepad не заменяет проверку Steam Controller.
 
 **Критерии приёмки**
 - Устройство обнаруживается и закрывается без утечек и зависаний.
@@ -48,6 +67,12 @@
 - Зафиксировать единицы, диапазоны, timestamps и capability flags.
 - Добавить диагностические данные и offline fixtures.
 
+**План тестирования**
+- Unit: clamp/reject NaN/Inf, sign conversion, axis mapping, координаты touchpad, timestamps, stale samples и unit conversion.
+- Fixtures: заранее записанные валидные и повреждённые snapshots.
+- Contract: incomplete capabilities и disconnect не должны оставлять старые активные значения.
+- Hardware: сравнить readings и physical controls на каждом connection mode.
+
 **Критерии приёмки**
 - Каждый сигнал имеет проверенный источник, единицы и диапазон.
 - Недоступные поля явно помечаются как unavailable.
@@ -62,6 +87,13 @@
 - Добавить gyro calibration, filtering и activation gates.
 - Добавить четыре независимые paddle bindings, modifiers и profiles.
 
+**План тестирования**
+- Unit: D-pad sector boundaries, deadzone, hysteresis и touch release.
+- Unit: mouse-look first sample, delta sign, fractional remainder, max step и reset.
+- Unit: gyro bias, activation gates, filter stability и finite output.
+- Unit: все четыре paddle отдельно, press/hold edge semantics, duplicate logical actions и release.
+- Property/table tests: диапазоны входов и повторяемость OutputFrame.
+
 **Критерии приёмки**
 - Mapper не зависит от SDL, VISE или game memory.
 - Unit tests покрывают transitions, boundaries, disconnect и profile changes.
@@ -74,6 +106,11 @@
 - Оценить документированные native API и, если нужно, virtual gamepad driver.
 - Проверить buttons, axes, D-pad и четыре paddles.
 - Реализовать release всех удерживаемых действий при ошибке и отключении.
+
+**План тестирования**
+- Unit/contract: fake sink проверяет mapped controls, button edges, axis bounds и release semantics.
+- Failure injection: output failure, disconnect, focus loss и shutdown вызывают release-all.
+- Game integration: реальные GTA VI controls проверяются только на поддерживаемом build fingerprint.
 
 **Критерии приёмки**
 - Все заявленные игровые controls работают через реальный проверенный sink.
@@ -91,6 +128,12 @@
 - Реализовать bounded camera delta mailbox и безопасный detour.
 - Проверить конфликт с VODKA Native Aim и другие camera states.
 
+**План тестирования**
+- Unit: fingerprint/RVA/prologue validators проверяются на byte fixtures с совпадениями и несовпадениями.
+- Unit/concurrency: camera mailbox bounds, overflow, clear и shutdown ordering.
+- Contract: отсутствие hook capability и неподдерживаемый ABI безопасно отключают camera feature.
+- Game integration: проверка реального detour выполняется только на точно поддерживаемом build.
+
 **Критерии приёмки**
 - Hook устанавливается только на подтверждённой версии игры.
 - Нет double movement и изменения системного cursor.
@@ -105,6 +148,12 @@
 - Передавать в native только валидированную конфигурацию.
 - Обрабатывать reload без дублирования worker или subscriptions.
 
+**План тестирования**
+- Unit: payload size, malformed JSON, schema validation и conversion errors.
+- Contract: fake host проверяет subscribe/emit/unsubscribe, callbacks и optional function pointers.
+- Lifetime tests: borrowed string views копируются до выхода из callback, исключения не проходят через C ABI.
+- Integration: Luau storage reload, UI state и Event Bus проверяются в VISE runtime.
+
 **Критерии приёмки**
 - Настройки сохраняются после reload.
 - UI показывает реальные runtime capabilities и ошибки.
@@ -117,6 +166,11 @@
 - Проверить доступность независимых pad/grip effects.
 - Реализовать HapticsSink только для подтверждённого transport.
 - Оставить неподдерживаемые функции выключенными с явным статусом.
+
+**План тестирования**
+- Unit: эффект, intensity и duration ограничиваются перед отправкой.
+- Contract: fake sink проверяет feature gating и error paths.
+- Hardware: generic rumble и device-specific effects проверяются отдельно на физическом устройстве.
 
 **Критерии приёмки**
 - Haptics не влияют на основной input path.
@@ -131,11 +185,22 @@
 - Проверить VISE/SDL versions, package contents и install/uninstall.
 - Обновить README, known limitations и release notes.
 
+**План тестирования**
+- На каждом pull request: Windows build, config/unit tests и portable ASan/UBSan tests.
+- Перед release: full hardware matrix, VISE integration, camera integration и game output tests.
+- Не помечать hardware или game tests как CI-passed, если они выполнялись вручную; хранить test record с OS, firmware, SDL, VISE ABI, mode и датой.
+
 **Критерии приёмки**
 - Все заявленные connection modes и функции подтверждены тестами.
 - GameControlSink и camera integration прошли end-to-end проверки.
 - Документация описывает только реально проверенные возможности.
 - Release checklist в [TESTING_AND_RELEASE.md](TESTING_AND_RELEASE.md) выполнен.
+
+## Тестовые gates
+
+Текущий CI подтверждает компиляцию Windows plugin, выполнение существующих config tests и выполнение portable native tests под ASan/UBSan. Он не подтверждает работу SDL, VISE runtime, camera hook, GameControlSink или физического контроллера.
+
+Новые production modules должны добавлять unit/contract tests в том же commit. Integration и hardware tests добавляются, когда появляется реальная среда их запуска. Каждый test layer должен иметь отдельные критерии приёмки и точный отчёт о том, где он выполнялся.
 
 ## Правила изменения статуса
 
