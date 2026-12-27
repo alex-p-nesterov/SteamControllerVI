@@ -1,6 +1,9 @@
 #include "controller_config.hpp"
 
 #include <cmath>
+#include <fstream>
+#include <iterator>
+#include <nlohmann/json.hpp>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -256,6 +259,13 @@ void test_invalid_json_and_schema()
     CHECK(!invalid_range.success);
     CHECK(has_issue(invalid_range.issues, "deadzone"));
 
+    std::string unknown_enum = *valid_json;
+    replace_once(unknown_enum, R"("mode": "mouse_look")",
+                 R"("mode": "not_a_mode")");
+    const auto invalid_enum = scvi::parse_config_json(unknown_enum);
+    CHECK(!invalid_enum.success);
+    CHECK(has_issue(invalid_enum.issues, "mode"));
+
     std::string wrong_type = *valid_json;
     replace_once(wrong_type, R"("global_enabled": true)", R"("global_enabled": "yes")");
     const auto invalid_type = scvi::parse_config_json(wrong_type);
@@ -267,6 +277,39 @@ void test_invalid_json_and_schema()
     const auto missing = scvi::parse_config_json(missing_field);
     CHECK(!missing.success);
     CHECK(has_issue(missing.issues, "eight_way"));
+}
+
+void test_canonical_json_files()
+{
+    std::ifstream default_file("config/default.json", std::ios::binary);
+    CHECK(default_file.good());
+    if (!default_file.good()) {
+        return;
+    }
+    const std::string default_json(
+        std::istreambuf_iterator<char>(default_file),
+        std::istreambuf_iterator<char>());
+    const auto defaults = scvi::parse_config_json(default_json);
+    CHECK(defaults.success);
+    CHECK(!defaults.migrated);
+    CHECK(defaults.config.active_profile == "default");
+
+    std::ifstream schema_file("config/schema.json", std::ios::binary);
+    CHECK(schema_file.good());
+    if (!schema_file.good()) {
+        return;
+    }
+    const std::string schema_text(
+        std::istreambuf_iterator<char>(schema_file),
+        std::istreambuf_iterator<char>());
+    const auto schema = nlohmann::json::parse(schema_text, nullptr, false);
+    CHECK(!schema.is_discarded());
+    if (!schema.is_discarded()) {
+        CHECK(schema.is_object());
+        CHECK(schema.value("$schema", std::string{}) ==
+              "https://json-schema.org/draft/2020-12/schema");
+        CHECK(schema["properties"]["schema_version"]["const"] == 2);
+    }
 }
 
 void test_serializer_rejects_invalid_config()
@@ -289,6 +332,7 @@ int main()
     test_v2_round_trip();
     test_v1_migration();
     test_invalid_json_and_schema();
+    test_canonical_json_files();
     test_serializer_rejects_invalid_config();
 
     if (g_failures != 0) {
