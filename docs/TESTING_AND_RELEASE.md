@@ -16,6 +16,15 @@
 
 ## 2. Уровни тестирования
 
+| Test suite | Состояние | Что реально выполняется |
+|---|---|---|
+| Config unit tests | Реализованы | defaults, ranges, schema round-trip, migration, malformed input, canonical files |
+| Shared C++ test runner | Реализован | case registration, assertions, exception handling, test summary |
+| Normalizer / Mapper tests | План | Добавить вместе с реализацией соответствующих модулей |
+| SDL / VISE integration | План | Требуется backend или VISE bridge |
+| Game / camera integration | План | Требуется GTA VI и подтверждённые adapters |
+| Hardware matrix | План | Требуется физический контроллер |
+
 | Уровень | Что проверяет | Требуется GTA VI |
 |---|---|---|
 | Unit tests | Pure config, normalization, mapping, deadzone, filters, profile logic | Нет |
@@ -26,6 +35,20 @@
 | Release regression | Full supported matrix, reconnect, shutdown, performance | Да |
 
 ## 3. Unit tests
+
+Общий C++ test runner и правила добавления тестов описаны в [tests/README.md](../tests/README.md).
+
+### 3.0 Общая тестовая основа
+
+Текущая реализация содержит:
+- регистрацию тестов через `SCVI_TEST_CASE(name)`;
+- нефатальные проверки `SCVI_CHECK`;
+- числовую проверку `SCVI_CHECK_NEAR`;
+- проверку исключений `SCVI_CHECK_THROWS`;
+- единый runner, который сообщает имя каждого test case и возвращает ненулевой exit code при ошибках;
+- CTest target `scvi_unit_tests`.
+
+Сейчас исполняются только config tests. Для Mapper, Normalizer, SDL, VISE bridge, game adapters и hardware test groups пока нет исполняемых тестов, так как этих production modules ещё нет.
 
 Mapper и config должны собираться без SDL, VISE и GTA VI.
 
@@ -346,6 +369,8 @@ VISE Luau input API и SDL Gamepad API, рассмотренные в докум
 
 ### Build
 - [ ] Windows x64 Release build проходит.
+- [ ] Portable native unit tests проходят на Clang с ASan и UBSan.
+- [ ] Все добавленные test cases зарегистрированы в общем runner и CTest.
 - [ ] CMake использует pinned SDL version.
 - [ ] VISE SDK version зафиксирована.
 - [ ] DLL deployment проверен.
