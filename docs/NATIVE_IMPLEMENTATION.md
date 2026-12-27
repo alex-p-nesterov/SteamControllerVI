@@ -278,17 +278,31 @@ vise_status_t emit_json_event(
     const char* event_name,
     const std::string& json_payload)
 {
-    if (!host || !host->emit_event) {
+    if (!host || !event_name) {
+        return VISE_ERR_INVALID_ARG;
+    }
+
+    constexpr std::size_t required_size =
+        offsetof(vise_host_api_v1, emit_event) +
+        sizeof(host->emit_event);
+
+    if (host->abi_major != VISE_ABI_MAJOR ||
+        host->abi_minor < 3 ||
+        host->size < required_size ||
+        !host->emit_event) {
         return VISE_ERR_NOT_SUPPORTED;
     }
 
-    if (json_payload.size() > VISE_EVENT_MAX_PAYLOAD_BYTES) {
+    const std::size_t event_name_len = std::strlen(event_name);
+    if (event_name_len == 0 ||
+        event_name_len > VISE_EVENT_MAX_NAME_BYTES ||
+        json_payload.size() > VISE_EVENT_MAX_PAYLOAD_BYTES) {
         return VISE_ERR_INVALID_ARG;
     }
 
     return host->emit_event(
         host->ctx,
-        view_of(event_name),
+        {event_name, event_name_len},
         {json_payload.data(), json_payload.size()},
         VISE_EVENT_EMIT_NONE);
 }
