@@ -352,7 +352,8 @@ vise_status_t install_camera_hook(
         host->abi_minor < 6 ||
         host->size < required_size ||
         !host->register_hook ||
-        !host->unregister_hook) {
+        !host->unregister_hook ||
+        !host->query_capability) {
         return VISE_ERR_NOT_SUPPORTED;
     }
 
