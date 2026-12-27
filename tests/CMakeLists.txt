@@ -20,3 +20,7 @@ else()
 endif()
 
 add_test(NAME controller_config_tests COMMAND controller_config_tests)
+
+set_tests_properties(controller_config_tests PROPERTIES
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+)
