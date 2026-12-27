@@ -63,7 +63,9 @@ The plugin output is written to `build/native/Release/SteamControllerVI.asi` (Vi
 See [docs/README.md](docs/README.md) for the full implementation guide. The documentation set includes:
 
 - [Implementation guide](docs/IMPLEMENTATION_GUIDE.md) — architecture, dependencies, stages and lifecycle.
+- [Native implementation](docs/NATIVE_IMPLEMENTATION.md) — C++ modules, worker lifecycle, Event Bus bridge and CMake integration.
 - [SDL3 input backend](docs/INPUT_BACKEND.md) — device discovery, touchpads, paddles, sensors and haptics.
+- [Mapper algorithms](docs/MAPPER_AND_ALGORITHMS.md) — normalized state, deadzones, D-pad sectors, gyro and paddle state machine.
 - [Game input and camera hook](docs/GAME_INPUT_AND_CAMERA_HOOK.md) — VISE hooks, build checks, VODKA conflicts and output-path limitations.
 - [Luau UI and profiles](docs/UI_AND_PROFILES.md) — UI Kit, Event Bus, storage, schema v2 and four paddle bindings.
 - [Testing and release](docs/TESTING_AND_RELEASE.md) — hardware matrix, unit tests, diagnostics and release gates.
