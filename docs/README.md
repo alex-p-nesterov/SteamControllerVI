@@ -5,10 +5,12 @@
 ## С чего начать
 
 1. [Полное руководство по реализации](IMPLEMENTATION_GUIDE.md) — архитектура, этапы разработки, зависимости, контракты модулей, настройки и порядок интеграции.
-2. [Backend устройства и SDL3](INPUT_BACKEND.md) — обнаружение контроллера, тачпады, кнопки, лепестки, gyro, сенсоры, haptics, ограничения SDL и пример кода.
-3. [Игровой ввод и hook камеры](GAME_INPUT_AND_CAMERA_HOOK.md) — VISE ABI, GTA VI LookInputBlock, точка LookPull, конфликт с VODKA и безопасное внедрение.
-4. [Luau UI, конфигурация и профили](UI_AND_PROFILES.md) — VISE UI Kit, Event Bus, JSON schema, миграция, профили и пример скрипта.
-5. [Тестирование и выпуск](TESTING_AND_RELEASE.md) — тест-план, чек-листы, критерии готовности, диагностика и выпуск.
+2. [Native implementation](NATIVE_IMPLEMENTATION.md) — C++ modules, worker lifecycle, Event Bus callbacks, configuration publication and CMake integration.
+3. [Backend устройства и SDL3](INPUT_BACKEND.md) — обнаружение контроллера, тачпады, кнопки, лепестки, gyro, сенсоры, haptics, ограничения SDL и пример кода.
+4. [Mapper и алгоритмы](MAPPER_AND_ALGORITHMS.md) — normalized state, C++ models, deadzone, D-pad hysteresis, touchpad response, gyro and paddle state machine.
+5. [Игровой ввод и hook камеры](GAME_INPUT_AND_CAMERA_HOOK.md) — VISE ABI, GTA VI LookInputBlock, точка LookPull, конфликт с VODKA и безопасное внедрение.
+6. [Luau UI, конфигурация и профили](UI_AND_PROFILES.md) — VISE UI Kit, Event Bus, JSON schema, миграция, профили и пример скрипта.
+7. [Тестирование и выпуск](TESTING_AND_RELEASE.md) — тест-план, чек-листы, критерии готовности, диагностика и выпуск.
 
 ## Статус документа
 
