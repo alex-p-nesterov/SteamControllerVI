@@ -240,8 +240,7 @@ void test_invalid_json_and_schema()
     CHECK(has_issue(invalid_type.issues, "global_enabled"));
 
     std::string missing_field = *valid_json;
-    replace_once(missing_field, R"(      "eight_way": true,
-)", "");
+    replace_once(missing_field, R"("eight_way": true,)", R"("placeholder": true,)");
     const auto missing = scvi::parse_config_json(missing_field);
     CHECK(!missing.success);
     CHECK(has_issue(missing.issues, "eight_way"));
