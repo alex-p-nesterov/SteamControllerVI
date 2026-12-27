@@ -131,6 +131,65 @@ VODKA source reference:
 
 Эти данные относятся только к указанному fingerprint и его проверенной версии. Не использовать их для другого build без дизассемблирования и повторного анализа.
 
+Build fingerprint:
+~~~text
+b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93
+~~~
+
+### Проверка matched image через VISE
+
+VISE ABI 1.2 добавляет target_image. Нужно проверить размер host table до чтения функции и затем сравнить build string с точным fingerprint.
+
+~~~cpp
+#include <vise.h>
+#include <cstddef>
+#include <cstring>
+
+constexpr char kSupportedBuild[] =
+    "b99f876b74d4a77f03af5f878223b27bd647b5c35a79d5decd9f716504239e93";
+
+bool is_supported_game_image(const vise_host_api_v1* host)
+{
+    if (!host) {
+        return false;
+    }
+
+    constexpr std::size_t required_size =
+        offsetof(vise_host_api_v1, target_image) +
+        sizeof(host->target_image);
+
+    if (host->abi_major != VISE_ABI_MAJOR ||
+        host->abi_minor < 2 ||
+        host->size < required_size ||
+        !host->target_image) {
+        return false;
+    }
+
+    vise_target_image_info_v1 image{};
+    image.size = sizeof(image);
+
+    if (host->target_image(host->ctx, &image) != VISE_OK) {
+        return false;
+    }
+
+    if (!image.build.data ||
+        image.build.len != sizeof(kSupportedBuild) - 1) {
+        return false;
+    }
+
+    if (std::memcmp(
+            image.build.data,
+            kSupportedBuild,
+            image.build.len) != 0) {
+        return false;
+    }
+
+    return image.image_size > kLookPullRva;
+}
+~~~
+
+Этот пример проверяет identity и границу RVA. Перед register_hook дополнительно проверить, что все ожидаемые bytes соответствуют function prologue. Не считать fingerprint заменой expected byte check.
+
 Перед установкой hook:
 1. Получить target_image через VISE.
 2. Убедиться, что VISE вернул matched image.
