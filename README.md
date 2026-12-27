@@ -38,7 +38,8 @@ The backend is intentionally not selected or linked yet. Do not assume that VISE
 - `luau/` — planned VISE settings UI.
 - `config/` — default profile and configuration schema.
 - `docs/` — implementation notes and verification checklist.
-- `tests/` — native configuration tests.\n- `THIRD_PARTY_NOTICES.md` — third-party dependency licenses.
+- `tests/` — native configuration tests.
+- `THIRD_PARTY_NOTICES.md` — third-party dependency licenses.
 
 ## Requirements
 
@@ -62,7 +63,9 @@ The plugin output is written to `build/native/Release/SteamControllerVI.asi` (Vi
 
 ## Documentation
 
-See [development roadmap](docs/ROADMAP.md) for implementation stages, current status and acceptance criteria.\n\nSee [docs/README.md](docs/README.md) for the full implementation guide. The documentation set includes:
+See [development roadmap](docs/ROADMAP.md) for implementation stages, current status and acceptance criteria.
+
+See [docs/README.md](docs/README.md) for the full implementation guide. The documentation set includes:
 
 - [Implementation guide](docs/IMPLEMENTATION_GUIDE.md) — architecture, dependencies, stages and lifecycle.
 - [Native implementation](docs/NATIVE_IMPLEMENTATION.md) — C++ modules, worker lifecycle, Event Bus bridge and CMake integration.
