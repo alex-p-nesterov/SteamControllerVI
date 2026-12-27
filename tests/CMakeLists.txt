@@ -1,0 +1,18 @@
+add_executable(controller_config_tests
+    controller_config_tests.cpp
+    ../native/src/controller_config.cpp
+)
+
+target_include_directories(controller_config_tests PRIVATE
+    ../native/include
+)
+
+target_compile_features(controller_config_tests PRIVATE cxx_std_20)
+
+if(MSVC)
+    target_compile_options(controller_config_tests PRIVATE /W4 /WX /permissive-)
+else()
+    target_compile_options(controller_config_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+endif()
+
+add_test(NAME controller_config_tests COMMAND controller_config_tests)
