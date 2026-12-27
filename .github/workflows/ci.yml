@@ -72,3 +72,28 @@ jobs:
           path: artifacts/SteamControllerVI/
           if-no-files-found: error
           retention-days: 14
+
+  native-unit-sanitizers:
+    name: Native unit tests with ASan and UBSan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout SteamControllerVI
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configure sanitized test build
+        run: >-
+          cmake -S . -B build-sanitized
+          -DCMAKE_C_COMPILER=clang
+          -DCMAKE_CXX_COMPILER=clang++
+          -DSCVI_BUILD_PLUGIN=OFF
+          -DSCVI_BUILD_TESTS=ON
+          -DSCVI_ENABLE_TEST_SANITIZERS=ON
+
+      - name: Build sanitized tests
+        run: cmake --build build-sanitized --parallel
+
+      - name: Run sanitized tests
+        run: ctest --test-dir build-sanitized --output-on-failure
