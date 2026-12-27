@@ -14,6 +14,7 @@ tests/
     normalizer/    # Add tests with normalized state and calibration.
     backend/       # Add tests for backend contracts and SDL adapters.
   integration/
+    backend/      # SDL adapter integration; requires the backend implementation.
     vise/          # Requires a VISE runtime or a documented host test double.
     game/          # Requires a supported GTA VI build and verified adapters.
   hardware/        # Manual/automated test records for physical controllers.
