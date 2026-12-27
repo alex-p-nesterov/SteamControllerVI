@@ -12,6 +12,7 @@
 6. [Игровой ввод и hook камеры](GAME_INPUT_AND_CAMERA_HOOK.md) — VISE ABI, GTA VI LookInputBlock, точка LookPull, конфликт с VODKA и безопасное внедрение.
 7. [Luau UI, конфигурация и профили](UI_AND_PROFILES.md) — VISE UI Kit, Event Bus, JSON schema, миграция, профили и пример скрипта.
 8. [Тестирование и выпуск](TESTING_AND_RELEASE.md) — тест-план, чек-листы, критерии готовности, диагностика и выпуск.
+9. [Native test suite](../tests/README.md) — test runner, правила и план unit/contract/integration/hardware tests.
 
 ## Статус документа
 
@@ -23,10 +24,10 @@
 - typed configuration model v2 в native/include/controller_config.hpp;
 - native JSON parser, strict validation, serializer и миграция schema v1 → v2;
 - начальный config/default.json;
-- набор native config tests: defaults, validation, schema v2 round-trip, schema v1 migration и проверка canonical JSON/schema файлов;
+- reusable native test runner и config unit tests: defaults, validation, schema v2 round-trip, schema v1 migration и проверка canonical JSON/schema файлов;
 - placeholder Luau script.
 
-В репозитории реализованы typed configuration model v2, native validation, JSON parsing/serialization, миграция schema v1 → v2 и unit tests для конфигурации. CMake использует nlohmann/json 3.12.0 с проверкой SHA-256. SDL3/HID backend, device discovery, Mapper, GameControlSink, camera hook, VISE Event Bus bridge и настройки UI пока не реализованы. Актуальные этапы и критерии приёмки приведены в [Roadmap](ROADMAP.md).
+В репозитории реализованы typed configuration model v2, native validation, JSON parsing/serialization, миграция schema v1 → v2 и unit tests для конфигурации. CMake использует nlohmann/json 3.12.0 с проверкой SHA-256. CI проверяет Windows plugin build и выполняет portable unit tests под Clang ASan/UBSan. SDL3/HID backend, device discovery, Mapper, GameControlSink, camera hook, VISE Event Bus bridge и настройки UI пока не реализованы. Актуальные этапы и критерии приёмки приведены в [Roadmap](ROADMAP.md).
 
 ## Зафиксированная версия внешних API
 
