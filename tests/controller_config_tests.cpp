@@ -286,9 +286,9 @@ void test_canonical_json_files()
     if (!default_file.good()) {
         return;
     }
-    const std::string default_json(
+    const std::string default_json{
         std::istreambuf_iterator<char>(default_file),
-        std::istreambuf_iterator<char>());
+        std::istreambuf_iterator<char>()};
     const auto defaults = scvi::parse_config_json(default_json);
     CHECK(defaults.success);
     CHECK(!defaults.migrated);
@@ -299,9 +299,9 @@ void test_canonical_json_files()
     if (!schema_file.good()) {
         return;
     }
-    const std::string schema_text(
+    const std::string schema_text{
         std::istreambuf_iterator<char>(schema_file),
-        std::istreambuf_iterator<char>());
+        std::istreambuf_iterator<char>()};
     const auto schema = nlohmann::json::parse(schema_text, nullptr, false);
     CHECK(!schema.is_discarded());
     if (!schema.is_discarded()) {
