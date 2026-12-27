@@ -38,7 +38,7 @@ The backend is intentionally not selected or linked yet. Do not assume that VISE
 - `luau/` — planned VISE settings UI.
 - `config/` — default profile and configuration schema.
 - `docs/` — implementation notes and verification checklist.
-- `tests/` — controller mapping tests.
+- `tests/` — native configuration tests.\n- `THIRD_PARTY_NOTICES.md` — third-party dependency licenses.
 
 ## Requirements
 
