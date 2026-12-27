@@ -58,6 +58,18 @@ cmake --build build --config Release
 
 The plugin output is written to `build/native/Release/SteamControllerVI.asi` (Visual Studio multi-config generator).
 
+## Documentation
+
+See [docs/README.md](docs/README.md) for the full implementation guide. The documentation set includes:
+
+- [Implementation guide](docs/IMPLEMENTATION_GUIDE.md) — architecture, dependencies, stages and lifecycle.
+- [SDL3 input backend](docs/INPUT_BACKEND.md) — device discovery, touchpads, paddles, sensors and haptics.
+- [Game input and camera hook](docs/GAME_INPUT_AND_CAMERA_HOOK.md) — VISE hooks, build checks, VODKA conflicts and output-path limitations.
+- [Luau UI and profiles](docs/UI_AND_PROFILES.md) — UI Kit, Event Bus, storage, schema v2 and four paddle bindings.
+- [Testing and release](docs/TESTING_AND_RELEASE.md) — hardware matrix, unit tests, diagnostics and release gates.
+
+The documents distinguish implemented scaffold code from planned work and experimental features. Read the camera-hook and game-output limitations before implementing input injection.
+
 ## Current implementation
 
 - [x] Initial repository structure.
