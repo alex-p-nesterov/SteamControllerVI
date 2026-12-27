@@ -406,7 +406,7 @@ If hook removal returns VISE_ERR_UNAVAILABLE, keep hook state valid and do not d
 
 ## 10. CMake dependency integration
 
-Current repository build only requires the VISE SDK include path. SDL is not yet linked.
+Current repository build requires the VISE SDK include path and the pinned nlohmann/json 3.12.0 package. SDL is not yet linked.
 
 After adding SDL dependency, native target can use:
 
@@ -435,7 +435,9 @@ ctest --test-dir build -C Release --output-on-failure
 
 ## 11. JSON parser
 
-The repository does not currently declare a JSON library. Choose one before implementing Event Bus config parsing.
+The repository already uses nlohmann/json 3.12.0. The root CMake configuration requires the exact version and verifies the downloaded release archive with SHA-256. The dependency is linked to the native plugin and config tests. Its MIT license is recorded in THIRD_PARTY_NOTICES.md.
+
+The native parser in controller_config.cpp already implements bounded input size, schema v1/v2 dispatch, typed field checks, validation, serialization and exception handling. Keep these guarantees when the Event Bus bridge is added. Add an explicit nesting-depth limit if the chosen parser/API path does not already enforce one.
 
 Parser requirements:
 - UTF-8 input;
@@ -449,7 +451,7 @@ Parser requirements:
 - catch exceptions;
 - no memory pointer escapes parser lifetime.
 
-Possible libraries include nlohmann/json and RapidJSON. Select and pin one through the project's dependency process, record the version, license and build mode, and add parser unit tests. Do not silently add an unpinned dependency.
+Do not add a second JSON library without a measured requirement. Keep the pinned dependency, its hash, license notice and tests synchronized.
 
 ## 12. C ABI callback safety
 
