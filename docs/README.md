@@ -19,12 +19,13 @@
 На момент проверки ветки main репозиторий содержит:
 - CMake entry point и сборку C++20 plugin;
 - минимальный VISE plugin lifecycle на ABI 1.0;
-- базовые типы конфигурации в native/include/controller_config.hpp;
+- typed configuration model v2 в native/include/controller_config.hpp;
+- native JSON parser, strict validation, serializer и миграция schema v1 → v2;
 - начальный config/default.json;
 - простейший тест значений по умолчанию;
 - placeholder Luau script.
 
-В репозитории пока нет полноценного SDL3/HID backend, полного Mapper, camera hook, выходного game-input adapter, VISE event bridge и настроек UI. Эти части описаны как задачи реализации, а не как существующий функционал.
+В репозитории реализованы typed configuration model v2, native validation, JSON parsing/serialization и миграция schema v1 → v2. SDL3/HID backend, полный Mapper, camera hook, game-input adapter, VISE Event Bus bridge и настройки UI пока не реализованы.
 
 ## Зафиксированная версия внешних API
 
