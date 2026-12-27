@@ -382,14 +382,14 @@ VISE Luau input API и SDL Gamepad API, рассмотренные в докум
 
 ## 13. Известные ограничения до реализации
 
-На момент создания документации исходный repository остаётся scaffold:
+На дату проверки main native configuration foundation реализован. Текущее состояние остальных подсистем:
 - SDL backend не реализован;
 - Steam Controller device discovery не реализован;
 - Mapper не реализован;
 - camera hook не реализован;
 - GameControlSink не выбран;
-- Luau UI не реализован;
-- schema v2 не внедрена;
+- Luau UI не реализован;\n- VISE Event Bus bridge не реализован;
+- schema v2 configuration, native parser, validation, serialization и v1 migration реализованы;\n- config unit tests реализованы для defaults, validation, round-trip, migration и canonical files;
 - haptics advanced backend не реализован;
 - automated profile detection не реализован.
 
