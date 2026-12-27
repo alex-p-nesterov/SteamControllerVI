@@ -1,6 +1,6 @@
 # SteamControllerVI — полное руководство по реализации
 
-Дата технической проверки: 2026-12-27. Документ описывает проектное решение, которое нужно реализовать поверх текущего scaffold.
+Дата технической проверки: 2026-12-27. Документ описывает архитектуру и технические контракты. Реальный статус и порядок работ указаны в [Roadmap разработки](ROADMAP.md).
 
 ## 1. Цель и границы проекта
 
@@ -28,18 +28,18 @@ SteamControllerVI — Windows x64 мод для GTA VI, загружаемый V
 
 ## 2. Состояние исходного репозитория
 
-Текущая ветка main является scaffold, а не готовым модом.
+Текущая ветка main содержит native configuration foundation и минимальный VISE plugin lifecycle. Это ещё не готовый мод: аппаратный backend и игровые интеграции не реализованы.
 
 | Файл | Текущее содержимое | Следующая задача |
 |---|---|---|
-| CMakeLists.txt | Корневой CMake, C++20, VISE SDK include path, tests option | Добавить версионированный SDL3 dependency |
+| CMakeLists.txt | Корневой CMake, C++20, VISE SDK include path, tests option, pinned nlohmann/json 3.12.0 с SHA-256 | Добавить и закрепить SDL3 dependency |
 | native/CMakeLists.txt | Сборка SteamControllerVI.asi из plugin.cpp и controller_config.cpp | Подключить backend, mapper, VISE bridge |
 | native/src/plugin.cpp | Минимальные init/shutdown, tick registration, log | Добавить event bridge, lifecycle, backend ownership, статус |
-| native/include/controller_config.hpp | Typed schema v2 model: global settings, named profiles, both touchpads, gyro, 4 paddles and haptics | Extend only when mapper/runtime requirements need more fields |
+| native/include/controller_config.hpp | Typed schema v2 model: global settings, named profiles, both touchpads, gyro, 4 paddles and haptics | Расширять только при подтверждённой необходимости Mapper/runtime |
 | native/src/controller_config.cpp | Defaults, strict native validation, JSON parse/serialize and v1 → v2 migration | Keep model/parser tests in sync with any schema change |
 | config/default.json | Canonical schema v2 default profile with four independent paddle bindings | Keep it aligned with config/schema.json and C++ model |
 | luau/main.luau | Placeholder | Сделать UI Kit page и config persistence / event bridge |
-| tests/controller_config_tests.cpp | Defaults, v2 round-trip, v1 migration, strict schema/type/range checks | Add Mapper, sensor and backend tests in their implementation stages |
+| tests/controller_config_tests.cpp | Defaults, v2 round-trip, v1 migration, strict schema/type/range checks, canonical JSON/schema files | Добавлять Mapper, sensor и backend tests на соответствующих этапах |
 | docs/ | Документация до этой работы отсутствовала | Добавлены файлы этого документационного набора |
 
 Не менять файл только ради красивой архитектуры. Разбивать модули, когда появится функциональность и тесты.
@@ -304,7 +304,7 @@ Validate all floats: reject NaN, infinity, negative values where not allowed, an
 
 ## 8. Сборка
 
-Текущий build scaffold:
+Текущая конфигурация build:
 
 ~~~powershell
 cmake -S . -B build -A x64 -DVISE_SDK_INCLUDE_DIR="C:/path/to/VISE-SDK/include"
@@ -312,10 +312,10 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ~~~
 
-Ожидаемый output Visual Studio multi-config:
+CMake требует nlohmann/json 3.12.0. Он находит точный установленный package или загружает закреплённый release archive с SHA-256 проверкой. Для offline build можно установить package и задать SCVI_FETCH_DEPENDENCIES=OFF. SDL3 пока не подключён.\n\nОжидаемый output Visual Studio multi-config:
 - build/native/Release/SteamControllerVI.asi
 
-После добавления SDL3:
+После реализации этапа device discovery:
 - найти SDL3 package в CMake;
 - pin стабильную версию 3.4.22;
 - добавить SDL3 include/link только к native plugin;
@@ -323,7 +323,7 @@ ctest --test-dir build -C Release --output-on-failure
 - добавить проверку версии SDL при старте и записывать её в status;
 - не смешивать headers одной версии и DLL другой версии.
 
-Пример будущего CMake подключения (пока не присутствует в репозитории):
+Пример планируемого CMake подключения SDL3:
 
 ~~~cmake
 find_package(SDL3 3.4.10 CONFIG REQUIRED)
