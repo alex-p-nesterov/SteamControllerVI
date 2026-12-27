@@ -38,7 +38,7 @@ The backend is intentionally not selected or linked yet. Do not assume that VISE
 - `luau/` — planned VISE settings UI.
 - `config/` — default profile and configuration schema.
 - `docs/` — implementation notes and verification checklist.
-- `tests/` — native configuration tests.
+- `tests/` — native C++ test runner, config unit tests and planned test-layer structure.
 - `THIRD_PARTY_NOTICES.md` — third-party dependency licenses.
 
 ## Requirements
@@ -80,7 +80,7 @@ The documents distinguish implemented scaffold code from planned work and experi
 
 ## GitHub Actions
 
-The CI workflow builds the Windows x64 plugin, runs the native tests, and uploads the package as the `SteamControllerVI-windows-x64` artifact. The package contains `SteamControllerVI.asi`, the default configuration, the JSON schema, and the required notices. Artifacts are retained for 14 days.
+The Windows CI workflow builds the Windows x64 plugin, runs the native tests, and uploads the package as the `SteamControllerVI-windows-x64` artifact. A separate Ubuntu/Clang job runs the portable native test suite with AddressSanitizer and UndefinedBehaviorSanitizer. The package contains `SteamControllerVI.asi`, the default configuration, the JSON schema, and the required notices. Artifacts are retained for 14 days.
 
 To download a build, open **Actions**, select **CI and Windows x64 artifact**, open a successful run, and download the artifact from the Artifacts section.
 
@@ -92,7 +92,7 @@ The **Cleanup GitHub Actions runs** workflow is manual. Select one mode:
 
 The workflow starts in dry-run mode. Review its run summary first. To delete runs, set `dry_run` to `false` and enter `DELETE` in the confirmation field. The cleanup excludes the current cleanup run and all queued or running workflows. Deleting a workflow run also removes its logs and artifacts. It does not delete Actions caches.
 
-## Current implementation
+The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Only configuration tests are implemented today; backend, mapper, VISE, game and hardware test groups are planned and documented there.\n\n## Current implementation
 
 - [x] Initial repository structure.
 - [x] CMake build entry point.
