@@ -461,7 +461,6 @@ end)
 
 local page = UI.page({
     title = "Steam Controller",
-    save = "steamcontroller_settings",
     tabs = {
         {
             name = "General",
@@ -471,7 +470,6 @@ local page = UI.page({
                     config.global_enabled = value
                     send_config()
                 end, {
-                    id = "global_enabled",
                     desc = "Enable or disable SteamControllerVI mapping."
                 }),
                 UI.info("Device", runtime_status.device_connected and "Connected" or "Not connected"),
@@ -487,8 +485,7 @@ local page = UI.page({
                         local modes = { "disabled", "mouse_look", "joystick" }
                         config.profiles[config.active_profile].right_touchpad.mode = modes[index]
                         send_config()
-                    end,
-                    { id = "right_pad_mode" })
+                    end)
             }
         }
     }
@@ -502,7 +499,9 @@ UI.open_with(page, { key = "F7", pad = { "LB", "RB" } })
 vise.on_tick(UI.tick)
 ~~~
 
-For a page, tabs use objects with name and rows fields. UI.info takes a text value, not a callback. UI.choice callback receives text and index. Rows with IDs are persisted by the UI Kit when the page save key is set. Use page:list():value(id) to read the current value of the shown tab. If app code needs a full configuration object, keep it in Luau and synchronize every row change to that object.
+For a page, tabs use objects with name and rows fields. UI.info takes a text value, not a callback. UI.choice callback receives text and index. The page save key and row IDs make UI Kit persist row values. The production example above deliberately does not set a page save key or row IDs for config fields. In that design, vise.storage is the only persistent source of truth; each UI callback updates the config table, sends the native event and saves the table. This avoids two independent stores becoming inconsistent.
+
+An alternative is to let UI Kit persist row values: set page save and stable row IDs, then read the current tab with page:list():value(id) and synchronize those values to the full config model. Do not mix the two persistence strategies without an explicit reconciliation step.
 
 Практические требования к production UI:
 - UI callbacks изменяют только Luau config и отправляют config event;
