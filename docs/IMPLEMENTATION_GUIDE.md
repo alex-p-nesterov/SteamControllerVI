@@ -312,7 +312,9 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ~~~
 
-CMake требует nlohmann/json 3.12.0. Он находит точный установленный package или загружает закреплённый release archive с SHA-256 проверкой. Для offline build можно установить package и задать SCVI_FETCH_DEPENDENCIES=OFF. SDL3 пока не подключён.\n\nОжидаемый output Visual Studio multi-config:
+CMake требует nlohmann/json 3.12.0. Он находит точный установленный package или загружает закреплённый release archive с SHA-256 проверкой. Для offline build можно установить package и задать SCVI_FETCH_DEPENDENCIES=OFF. SDL3 пока не подключён.
+
+Ожидаемый output Visual Studio multi-config:
 - build/native/Release/SteamControllerVI.asi
 
 После реализации этапа device discovery:
