@@ -62,7 +62,7 @@ The plugin output is written to `build/native/Release/SteamControllerVI.asi` (Vi
 
 ## Documentation
 
-See [docs/README.md](docs/README.md) for the full implementation guide. The documentation set includes:
+See [development roadmap](docs/ROADMAP.md) for implementation stages, current status and acceptance criteria.\n\nSee [docs/README.md](docs/README.md) for the full implementation guide. The documentation set includes:
 
 - [Implementation guide](docs/IMPLEMENTATION_GUIDE.md) — architecture, dependencies, stages and lifecycle.
 - [Native implementation](docs/NATIVE_IMPLEMENTATION.md) — C++ modules, worker lifecycle, Event Bus bridge and CMake integration.
