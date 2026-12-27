@@ -463,19 +463,34 @@ local page = UI.page({
     title = "Steam Controller",
     save = "steamcontroller_settings",
     tabs = {
-        UI.tab({
-            title = "General",
+        {
+            name = "General",
             rows = {
+                UI.header("Controller"),
                 UI.toggle("Enabled", config.global_enabled, function(value)
                     config.global_enabled = value
                     send_config()
-                end, { id = "global_enabled" }),
-
-                UI.info("Device", function()
-                    return runtime_status.device_connected and "Connected" or "Not connected"
-                end)
+                end, {
+                    id = "global_enabled",
+                    desc = "Enable or disable SteamControllerVI mapping."
+                }),
+                UI.info("Device", runtime_status.device_connected and "Connected" or "Not connected"),
+                UI.info("Backend", runtime_status.backend_initialized and "Ready" or "Unavailable")
             }
-        })
+        },
+        {
+            name = "Touchpads",
+            rows = {
+                UI.header("Right Touchpad"),
+                UI.choice("Mode", { "Disabled", "Mouse Look", "Joystick" }, 2,
+                    function(text, index)
+                        local modes = { "disabled", "mouse_look", "joystick" }
+                        config.profiles[config.active_profile].right_touchpad.mode = modes[index]
+                        send_config()
+                    end,
+                    { id = "right_pad_mode" })
+            }
+        }
     }
 })
 
@@ -483,10 +498,11 @@ UI.register("Steam Controller", page, {
     desc = "Steam Controller 2026 input settings"
 })
 
+UI.open_with(page, { key = "F7", pad = { "LB", "RB" } })
 vise.on_tick(UI.tick)
 ~~~
 
-Этот skeleton показывает общую связку. Нужно сверить UI.tab и UI.info с фактическим UI Kit API, который включён в установленный VISE. Если текущая версия использует другой constructor для tab rows, адаптировать пример, не копировать его механически.
+For a page, tabs use objects with name and rows fields. UI.info takes a text value, not a callback. UI.choice callback receives text and index. Rows with IDs are persisted by the UI Kit when the page save key is set. Use page:list():value(id) to read the current value of the shown tab. If app code needs a full configuration object, keep it in Luau and synchronize every row change to that object.
 
 Практические требования к production UI:
 - UI callbacks изменяют только Luau config и отправляют config event;
