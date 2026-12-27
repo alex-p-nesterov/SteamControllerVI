@@ -2,7 +2,7 @@
 
 A VISE native mod project for Steam Controller 2026 input on GTA VI.
 
-**Status:** scaffold only. The repository currently contains a minimal VISE plugin lifecycle and controller-configuration model. SDL3/HID device discovery, Steam Controller decoding, game-input injection, and the in-game settings UI are not implemented yet.
+**Status:** native configuration foundation implemented. The repository contains a minimal VISE plugin lifecycle, a typed schema v2 configuration model, native JSON validation/serialization, and schema v1 migration. SDL3/HID device discovery, Steam Controller decoding, game-input injection, and the in-game settings UI are not implemented yet.
 
 ## Goals
 
@@ -77,7 +77,8 @@ The documents distinguish implemented scaffold code from planned work and experi
 - [x] Initial repository structure.
 - [x] CMake build entry point.
 - [x] Minimal VISE C ABI plugin lifecycle.
-- [x] Configuration defaults and schema.
+- [x] Configuration defaults and schema v2.
+- [x] Native JSON validation, serialization and schema v1 migration.
 - [x] Controller mapping data types and unit tests.
 - [ ] SDL3/HID backend.
 - [ ] Steam Controller 2026 device identification and capability probing.
