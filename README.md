@@ -1,0 +1,80 @@
+# SteamControllerVI
+
+A VISE native mod project for Steam Controller 2026 input on GTA VI.
+
+**Status:** scaffold only. The repository currently contains a minimal VISE plugin lifecycle and controller-configuration model. SDL3/HID device discovery, Steam Controller decoding, game-input injection, and the in-game settings UI are not implemented yet.
+
+## Goals
+
+- Detect and read Steam Controller 2026 through a verified input backend.
+- Support both touchpads, gyro, rear paddles, and haptics where the active backend exposes them.
+- Provide editable profiles for on-foot, driving, aiming, and flying.
+- Keep hardware I/O in native code. Keep presentation and user-editable settings in Luau.
+- Fail safely when the controller or optional input backend is unavailable.
+
+## Architecture
+
+```text
+Steam Controller 2026
+        |
+        v
+Input backend (SDL3 / HIDAPI — to be implemented and verified)
+        |
+        v
+native controller state + mapping
+        |
+        v
+VISE plugin / game-input adapter
+        ^
+        |
+Luau settings UI <-> JSON configuration
+```
+
+The backend is intentionally not selected or linked yet. Do not assume that VISE exposes its internal SDL3 instance to third-party plugins. Confirm the supported input path before adding SDL3 calls or hooking functions.
+
+## Repository layout
+
+- `native/` — VISE C++20 plugin and controller mapping core.
+- `luau/` — planned VISE settings UI.
+- `config/` — default profile and configuration schema.
+- `docs/` — implementation notes and verification checklist.
+- `tests/` — controller mapping tests.
+
+## Requirements
+
+- Windows x64.
+- Visual Studio 2022 with the C++ workload.
+- CMake 3.24 or newer.
+- VISE Developer SDK matching the installed VISE runtime.
+
+## Build
+
+Set `VISE_SDK_INCLUDE_DIR` to the SDK `include` directory. It must contain `vise.h`.
+
+```powershell
+cmake -S . -B build -A x64 -DVISE_SDK_INCLUDE_DIR="C:/path/to/VISE-SDK/include"
+cmake --build build --config Release
+```
+
+The plugin output is written to `build/native/Release/SteamControllerVI.asi` (Visual Studio multi-config generator).
+
+## Current implementation
+
+- [x] Initial repository structure.
+- [x] CMake build entry point.
+- [x] Minimal VISE C ABI plugin lifecycle.
+- [x] Configuration defaults and schema.
+- [x] Controller mapping data types and unit tests.
+- [ ] SDL3/HID backend.
+- [ ] Steam Controller 2026 device identification and capability probing.
+- [ ] Gyro and touchpad calibration.
+- [ ] VISE Luau settings UI and persistence bridge.
+- [ ] Game input adapter and end-to-end testing.
+
+## Safety and compatibility
+
+Do not hard-code device IDs or claim support for a connection mode until it has been tested on the actual controller and backend. Keep the hardware backend behind an interface so SDL3, HIDAPI, or a future VISE input API can be evaluated independently.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
