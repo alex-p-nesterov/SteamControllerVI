@@ -56,6 +56,8 @@ cmake -S . -B build -A x64 -DVISE_SDK_INCLUDE_DIR="C:/path/to/VISE-SDK/include"
 cmake --build build --config Release
 ```
 
+The build uses the pinned nlohmann/json 3.12.0 dependency. CMake downloads the verified release archive when that exact package is not installed. Set `-DSCVI_FETCH_DEPENDENCIES=OFF` to require an installed package for offline builds.
+
 The plugin output is written to `build/native/Release/SteamControllerVI.asi` (Visual Studio multi-config generator).
 
 ## Documentation
@@ -68,6 +70,7 @@ See [docs/README.md](docs/README.md) for the full implementation guide. The docu
 - [Mapper algorithms](docs/MAPPER_AND_ALGORITHMS.md) — normalized state, deadzones, D-pad sectors, gyro and paddle state machine.
 - [Game input and camera hook](docs/GAME_INPUT_AND_CAMERA_HOOK.md) — VISE hooks, build checks, VODKA conflicts and output-path limitations.
 - [Luau UI and profiles](docs/UI_AND_PROFILES.md) — UI Kit, Event Bus, storage, schema v2 and four paddle bindings.
+- [Configuration core](docs/CONFIGURATION_IMPLEMENTATION.md) — implemented C++ model, validation, JSON parsing, serialization and v1 migration.
 - [Testing and release](docs/TESTING_AND_RELEASE.md) — hardware matrix, unit tests, diagnostics and release gates.
 
 The documents distinguish implemented scaffold code from planned work and experimental features. Read the camera-hook and game-output limitations before implementing input injection.
@@ -79,7 +82,7 @@ The documents distinguish implemented scaffold code from planned work and experi
 - [x] Minimal VISE C ABI plugin lifecycle.
 - [x] Configuration defaults and schema v2.
 - [x] Native JSON validation, serialization and schema v1 migration.
-- [x] Controller mapping data types and unit tests.
+- [x] Controller configuration types, strict validation, serialization, migration and unit tests.
 - [ ] SDL3/HID backend.
 - [ ] Steam Controller 2026 device identification and capability probing.
 - [ ] Gyro and touchpad calibration.
