@@ -501,3 +501,13 @@ Keep this distinction in function comments and tests.
 - [ ] GameControlSink is an actual tested output path, not a placeholder.
 - [ ] All held controls are released on error, disconnect and shutdown.
 - [ ] No thread joins or object destruction occur inside detour.
+
+## 15. References
+
+- [VISE C ABI specification](https://github.com/letilav0/VISE/blob/main/docs/abi.md)
+- [VISE public C header](https://github.com/letilav0/VISE/blob/main/sdk/include/vise.h)
+- [VISE function hooks](https://github.com/letilav0/VISE/blob/main/docs/hooks.md)
+- [VISE modding guide](https://github.com/letilav0/VISE/blob/main/docs/modding-guide.md)
+- [SDL3 Gamepad API](https://wiki.libsdl.org/SDL3/CategoryGamepad)
+- [SteamControllerVI implementation guide](IMPLEMENTATION_GUIDE.md)
+- [SteamControllerVI mapper algorithms](MAPPER_AND_ALGORITHMS.md)
