@@ -35,7 +35,7 @@ void replace_once(std::string& value, std::string_view from, std::string_view to
     const auto position = value.find(from);
     CHECK(position != std::string::npos);
     if (position != std::string::npos) {
-        value.replace(position, from.size(), to);
+        value.replace(position, from.size(), std::string(to));
     }
 }
 
