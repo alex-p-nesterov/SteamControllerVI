@@ -704,9 +704,11 @@ ControllerProfile read_profile_v1(
             haptics, "intensity", section_path, issues, result.haptics.intensity);
     }
 
-    warnings.emplace_back(
-        path + ".gyro.activation: the saved activation mode was preserved. "
-               "The runtime must still report while_aiming unavailable until a verified aim-state source exists.");
+    if (result.gyro.activation == GyroActivation::WhileAiming) {
+        warnings.emplace_back(
+            path + ".gyro.activation: while_aiming was preserved. "
+                   "The runtime must report this mode unavailable until a verified aim-state source exists.");
+    }
     return result;
 }
 
@@ -884,7 +886,7 @@ ConfigValidationResult validate_config(const ControllerConfig& config)
     return result;
 }
 
-ConfigLoadResult parse_config_json(std::string_view json) noexcept
+ConfigLoadResult parse_config_json(std::string_view json)
 {
     ConfigLoadResult result;
     try {
@@ -943,7 +945,7 @@ ConfigLoadResult parse_config_json(std::string_view json) noexcept
 
 std::optional<std::string> serialize_config_json(
     const ControllerConfig& config,
-    std::vector<ConfigIssue>* errors) noexcept
+    std::vector<ConfigIssue>* errors)
 {
     try {
         const ConfigValidationResult validation = validate_config(config);
