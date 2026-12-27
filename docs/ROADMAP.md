@@ -6,7 +6,7 @@
 
 ## Текущее состояние
 
-<badge>Выполнено</badge> **Этап 0 — Native foundation и конфигурация**
+**Статус: выполнено.** **Этап 0 — Native foundation и конфигурация**
 
 В `main` реализованы:
 - минимальный VISE plugin lifecycle на ABI 1.0;
