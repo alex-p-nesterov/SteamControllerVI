@@ -78,6 +78,20 @@ See [docs/README.md](docs/README.md) for the full implementation guide. The docu
 
 The documents distinguish implemented scaffold code from planned work and experimental features. Read the camera-hook and game-output limitations before implementing input injection.
 
+## GitHub Actions
+
+The CI workflow builds the Windows x64 plugin, runs the native tests, and uploads the package as the `SteamControllerVI-windows-x64` artifact. The package contains `SteamControllerVI.asi`, the default configuration, the JSON schema, and the required notices. Artifacts are retained for 14 days.
+
+To download a build, open **Actions**, select **CI and Windows x64 artifact**, open a successful run, and download the artifact from the Artifacts section.
+
+The **Cleanup GitHub Actions runs** workflow is manual. Select one mode:
+
+- `all` — all completed workflow runs.
+- `failed` — runs with conclusion `failure`.
+- `older_than_1_day` — completed runs created more than 24 hours ago.
+
+The workflow starts in dry-run mode. Review its run summary first. To delete runs, set `dry_run` to `false` and enter `DELETE` in the confirmation field. The cleanup excludes the current cleanup run and all queued or running workflows. Deleting a workflow run also removes its logs and artifacts. It does not delete Actions caches.
+
 ## Current implementation
 
 - [x] Initial repository structure.
