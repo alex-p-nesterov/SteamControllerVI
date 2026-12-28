@@ -20,7 +20,8 @@
 |---|---|---|
 | Config unit tests | Реализованы | defaults, ranges, schema round-trip, migration, malformed input, canonical files |
 | Shared C++ test runner | Реализован | case registration, assertions, exception handling, test summary |
-| Game context unit tests | Реализованы | classifier priority, Unknown fallback, source flags and transition tracking |\n| Normalizer / Mapper tests | План | Добавить вместе с реализацией соответствующих модулей |
+| Game context unit tests | Реализованы | classifier priority, Unknown fallback, source flags and transition tracking |
+| Normalizer / Mapper tests | План | Добавить вместе с реализацией соответствующих модулей |
 | SDL / VISE integration | План | Требуется backend или VISE bridge |
 | Game / camera integration | План | Требуется GTA VI и подтверждённые adapters |
 | Hardware matrix | План | Требуется физический контроллер |
@@ -48,7 +49,7 @@
 - единый runner, который сообщает имя каждого test case и возвращает ненулевой exit code при ошибках;
 - CTest target `scvi_unit_tests`.
 
-Сейчас исполняются только config tests. Для Mapper, Normalizer, SDL, VISE bridge, game adapters и hardware test groups пока нет исполняемых тестов, так как этих production modules ещё нет.
+Сейчас исполняются config tests и pure unit tests для GameContext. Тесты не вызывают VISE Native API. Для Mapper, Normalizer, SDL, VISE runtime bridge и hardware test groups пока нет исполняемых integration tests.
 
 Mapper и config должны собираться без SDL, VISE и GTA VI.
 

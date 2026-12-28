@@ -2,7 +2,7 @@
 
 Дата сверки с исходным кодом: 2026-12-27.
 
-Этот документ задаёт порядок реализации. Статус отражает код в ветке `main`, а не проектные примеры или планы. Этап считается завершённым только после выполнения его критериев приёмки.
+Этот документ задаёт порядок реализации. Статус отражает код в текущей ветке, а не проектные примеры или планы. Этап считается завершённым только после выполнения его критериев приёмки.
 
 ## Текущее состояние
 
@@ -32,7 +32,7 @@
 - `tests/CMakeLists.txt` — единый список test sources, CTest registration и опциональные sanitizers;
 - `tests/README.md` — структура, правила и план тестов для будущих модулей.
 
-CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Пока реальные unit tests покрывают только configuration module. Остальные слои описаны как план, а не как существующие проверки.
+CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Реальные unit tests покрывают configuration module и чистую логику GameContext. SDL, VISE runtime, Mapper и остальные integration layers пока описаны как план.
 
 ### Game context foundation
 
