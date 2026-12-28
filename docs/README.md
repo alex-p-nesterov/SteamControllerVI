@@ -17,19 +17,26 @@
 
 ## Статус документа
 
-Документация описывает целевую реализацию. Она не означает, что все функции уже реализованы в исходном коде.
+Документация описывает целевую реализацию и отдельно отмечает уже реализованные функции.
 
-Ветка main содержит базовую конфигурационную основу. В feature/game-context-provider-logging дополнительно реализованы GameContextProvider, безопасная проверка VISE native capability, переходы состояний и диагностические логи. Runtime-доступ к игровым Native Functions остаётся условным до подтверждения capability.
+Ветка `main` содержит:
 - CMake entry point и сборку C++20 plugin;
 - минимальный VISE plugin lifecycle на ABI 1.0;
-- typed configuration model v2 в native/include/controller_config.hpp;
-- native JSON parser, strict validation, serializer и миграция schema v1 → v2;
-- начальный config/default.json;
-- reusable native test runner и config unit tests: defaults, validation, schema v2 round-trip, schema v1 migration и проверка canonical JSON/schema файлов;
-- placeholder Luau script.
+- typed configuration model v2, parser, strict validation, serializer и миграцию schema v1 → v2;
+- reusable native test runner и config unit tests.
 
-В репозитории реализованы typed configuration model v2, native validation, JSON parsing/serialization, миграция schema v1 → v2 и unit tests для конфигурации. CMake использует nlohmann/json 3.12.0 с проверкой SHA-256. CI проверяет Windows plugin build и выполняет portable unit tests под Clang ASan/UBSan. SDL3/HID backend, device discovery, Mapper, GameControlSink, camera hook, VISE Event Bus bridge и настройки UI пока не реализованы. Актуальные этапы и критерии приёмки приведены в [Roadmap](ROADMAP.md).
+Ветка `feature/game-context-provider-logging` дополнительно содержит:
+- `GameContext`, `GameMode` и интерфейс `IGameContextProvider`;
+- VISE adapter с проверкой capability `natives`;
+- чтение локального ped, on-foot state и vehicle handle через Native Functions из pinned verified set;
+- безопасный fallback `Unknown`;
+- логи изменения game context и статуса provider;
+- unit tests для классификатора и отслеживания переходов.
 
+Runtime-доступ к Native Functions остаётся условным. Текущий VISE profile может не предоставлять capability `natives`, пока integration не подтверждена. Game context provider не переключает controller profiles. SDL3/HID backend, Mapper, GameControlSink, camera hook, Event Bus bridge и UI пока не реализованы.
+
+Актуальные статусы и критерии приёмки приведены в [Roadmap](ROADMAP.md).
+ 
 ## Зафиксированная версия внешних API
 
 Дата проверки документации: 2026-12-27.
