@@ -513,3 +513,16 @@ Keep this distinction in function comments and tests.
 - [SDL3 Gamepad API](https://wiki.libsdl.org/SDL3/CategoryGamepad)
 - [SteamControllerVI implementation guide](IMPLEMENTATION_GUIDE.md)
 - [SteamControllerVI mapper algorithms](MAPPER_AND_ALGORITHMS.md)
+
+
+## 14. Game context provider and diagnostics
+
+The repository now contains a portable `IGameContextProvider` contract and a VISE adapter.
+
+The adapter runs from the VISE script tick. It checks the `natives` capability before calling NativeInvoker. It currently reads only the local ped handle, on-foot state and current vehicle handle. These calls are selected from the pinned SDK's binary-verified Native list. The VISE `is_menu_open` API reports VISE menu/UI state; it must not be described as the GTA VI pause-menu state.
+
+Missing capability or missing native results produce `Unknown` rather than a guessed mode. Aiming, swimming, aircraft and weapon-wheel states remain reserved until their native signatures are verified.
+
+The plugin logs provider status changes and normalized context transitions. It does not log every tick. Each context log contains mode, source availability, player validity, VISE menu state, on-foot state and vehicle state. See [Game context provider](GAME_CONTEXT.md).
+
+Do not connect profile switching to this provider until runtime integration is verified. Unit tests cover only the pure classifier and transition tracker.

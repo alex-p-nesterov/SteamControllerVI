@@ -60,7 +60,7 @@ A test must target behavior in implemented code. When the related module does no
 
 ## Required test cases by module
 
-### Config (implemented)
+### Game context (implemented)\n\n- Unknown fallback when player or native data is unavailable.\n- Deterministic precedence for menu, weapon wheel, swimming, aircraft, vehicle, aiming and on-foot signals.\n- Explicit on-foot signal requirement.\n- Context transition tracker reports only changes.\n- These are pure unit tests; they do not prove VISE runtime integration.\n\n### Config (implemented)
 
 - Defaults and model invariants.
 - Numeric ranges and identifiers.

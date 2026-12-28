@@ -21,7 +21,7 @@
 
 Это не означает, что контроллер уже обнаруживается или управляет игрой.
 
-**Не реализовано:** SDL3/HID backend, device discovery, нормализованное состояние, Mapper, GameControlSink, camera hook, Event Bus bridge, Luau UI и hardware integration.
+**Не реализовано:** SDL3/HID backend, device discovery, normalized controller input, Mapper, GameControlSink, camera hook, Event Bus bridge, Luau UI и hardware integration. Game context provider реализован частично; runtime native access зависит от VISE capability.
 
 ### Тестовая инфраструктура
 
@@ -33,6 +33,27 @@
 - `tests/README.md` — структура, правила и план тестов для будущих модулей.
 
 CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Пока реальные unit tests покрывают только configuration module. Остальные слои описаны как план, а не как существующие проверки.
+
+### Game context foundation
+
+**Статус: частично реализовано в этой ветке.**
+
+Добавлено:
+- независимые `GameContext`, `GameMode` и `IGameContextProvider`;
+- чистый классификатор с безопасным состоянием `Unknown`;
+- VISE adapter с проверкой capability `natives`;
+- чтение локального ped, состояния пешком и handle транспорта через Native Functions, проверенные в закреплённом SDK;
+- чтение VISE menu/UI state без утверждения, что это GTA VI Pause Menu;
+- журналирование изменений состояния и статуса provider;
+- unit tests для приоритетов классификатора и отслеживания переходов.
+
+Ограничения:
+- профиль VISE 1.0.2.1 может не предоставлять capability `natives`, пока runtime integration не подтверждена;
+- aiming, swimming, aircraft и weapon wheel пока не читаются;
+- переключение controller profiles ещё не подключено;
+- unit tests не подтверждают работу в GTA VI runtime.
+
+**Следующие критерии приёмки:** подтвердить VISE native capability в целевом runtime, проверить чтение player/vehicle states в игре и добавить integration tests для реальных переходов.
 
 ## План этапов
 

@@ -20,7 +20,7 @@
 |---|---|---|
 | Config unit tests | Реализованы | defaults, ranges, schema round-trip, migration, malformed input, canonical files |
 | Shared C++ test runner | Реализован | case registration, assertions, exception handling, test summary |
-| Normalizer / Mapper tests | План | Добавить вместе с реализацией соответствующих модулей |
+| Game context unit tests | Реализованы | classifier priority, Unknown fallback, source flags and transition tracking |\n| Normalizer / Mapper tests | План | Добавить вместе с реализацией соответствующих модулей |
 | SDL / VISE integration | План | Требуется backend или VISE bridge |
 | Game / camera integration | План | Требуется GTA VI и подтверждённые adapters |
 | Hardware matrix | План | Требуется физический контроллер |
@@ -472,3 +472,10 @@ Game output backend:
 - [SDL Gamepad API](https://wiki.libsdl.org/SDL3/CategoryGamepad)
 - [SDL sensors](https://wiki.libsdl.org/SDL3/CategorySensor)
 - [Valve Steam Controller specifications](https://store.steampowered.com/hardware/steamcontroller)
+
+
+## Game context tests
+
+The game-context unit tests run in the shared `scvi_unit_tests` executable. They verify mode precedence, explicit signal requirements, safe `Unknown` fallback and transition tracking.
+
+They do not load the VISE adapter and do not call GTA VI natives. Runtime validation requires a VISE build with the `natives` capability and a supported game profile. See [Game context provider](GAME_CONTEXT.md).

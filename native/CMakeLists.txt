@@ -1,6 +1,8 @@
 add_library(SteamControllerVI MODULE
     src/plugin.cpp
     src/controller_config.cpp
+    src/game_context.cpp
+    src/vise_game_context_provider.cpp
 )
 
 target_include_directories(SteamControllerVI PRIVATE

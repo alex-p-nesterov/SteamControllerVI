@@ -3,7 +3,9 @@ cmake_minimum_required(VERSION 3.24)
 set(SCVI_TEST_SOURCES
     test_main.cpp
     unit/config/controller_config_tests.cpp
+    unit/game/game_context_tests.cpp
     ../native/src/controller_config.cpp
+    ../native/src/game_context.cpp
 )
 
 add_executable(scvi_tests ${SCVI_TEST_SOURCES})
@@ -44,5 +46,5 @@ add_test(NAME scvi_unit_tests COMMAND scvi_tests)
 
 set_tests_properties(scvi_unit_tests PROPERTIES
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-    LABELS "unit;native;config"
+    LABELS "unit;native;config;game-context"
 )

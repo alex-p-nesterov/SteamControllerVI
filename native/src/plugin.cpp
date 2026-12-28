@@ -1,7 +1,11 @@
+#include "game_context.hpp"
+#include "vise_game_context_provider.hpp"
+
 #include <vise.h>
 
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 
 namespace {
 
@@ -11,11 +15,11 @@ constexpr char kAuthor[] = "alex-p-nesterov";
 
 const vise_host_api_v1* g_host = nullptr;
 vise_handle_t g_tick_handle{};
-
-void VISE_CALL on_tick(void*, double) noexcept
-{
-    // Hardware polling and game-input translation are not implemented yet.
-}
+scvi::ViseGameContextProvider g_game_context_provider{};
+scvi::GameContextTracker g_game_context_tracker{};
+scvi::GameContextReadStatus g_last_read_status =
+    scvi::GameContextReadStatus::NativeCapabilityUnavailable;
+bool g_has_read_status = false;
 
 void log_message(vise_log_level_t level, const char* message) noexcept
 {
@@ -27,6 +31,68 @@ void log_message(vise_log_level_t level, const char* message) noexcept
         ++view.len;
 
     g_host->log(g_host->ctx, level, view);
+}
+
+void log_context_change(const scvi::GameContext& context) noexcept
+{
+    char message[192]{};
+    (void)std::snprintf(
+        message,
+        sizeof(message),
+        "SteamControllerVI: game context changed: mode=%s source=%s player=%s menu=%s on_foot=%s vehicle=%s",
+        scvi::to_string(context.mode),
+        context.source_available ? "available" : "unavailable",
+        context.player_valid ? "valid" : "invalid",
+        context.host_menu_open ? "open" : "closed",
+        context.on_foot ? "yes" : "no",
+        context.in_vehicle ? "yes" : "no");
+    log_message(VISE_LOG_INFO, message);
+}
+
+void log_context_status(scvi::GameContextReadStatus status) noexcept
+{
+    const char* message = "SteamControllerVI: game context status changed.";
+    vise_log_level_t level = VISE_LOG_INFO;
+
+    switch (status) {
+    case scvi::GameContextReadStatus::Ready:
+        message = "SteamControllerVI: VISE native game context is ready.";
+        break;
+    case scvi::GameContextReadStatus::Partial:
+        level = VISE_LOG_WARN;
+        message = "SteamControllerVI: game context is partial; one or more native calls are unavailable.";
+        break;
+    case scvi::GameContextReadStatus::NativeCapabilityUnavailable:
+        level = VISE_LOG_WARN;
+        message = "SteamControllerVI: VISE 'natives' capability is unavailable; native game state remains Unknown.";
+        break;
+    case scvi::GameContextReadStatus::PlayerUnavailable:
+        level = VISE_LOG_WARN;
+        message = "SteamControllerVI: local player handle is unavailable; game state remains Unknown.";
+        break;
+    case scvi::GameContextReadStatus::NativeCallsUnavailable:
+        level = VISE_LOG_WARN;
+        message = "SteamControllerVI: verified player state calls are unavailable; game state remains Unknown.";
+        break;
+    }
+
+    log_message(level, message);
+}
+
+void VISE_CALL on_tick(void*, double dt_seconds) noexcept
+{
+    (void)dt_seconds;
+
+    const scvi::GameContextReadResult result = g_game_context_provider.read();
+
+    if (!g_has_read_status || result.status != g_last_read_status) {
+        log_context_status(result.status);
+        g_last_read_status = result.status;
+        g_has_read_status = true;
+    }
+
+    if (g_game_context_tracker.update(result.context))
+        log_context_change(result.context);
 }
 
 } // namespace
@@ -50,12 +116,16 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
 
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR;
-    info->abi_minor = 0; // Uses only the stable ABI 1.0 tick/log functions.
+    info->abi_minor = 0; // Optional newer VISE functions are checked by the SDK wrapper.
     info->name = {kName, sizeof(kName) - 1};
     info->version = {kVersion, sizeof(kVersion) - 1};
     info->author = {kAuthor, sizeof(kAuthor) - 1};
 
     g_host = host;
+    g_game_context_provider.bind(host);
+    g_game_context_tracker.reset();
+    g_has_read_status = false;
+
     const vise_status_t status =
         g_host->register_tick(g_host->ctx, &on_tick, nullptr, &g_tick_handle);
 
@@ -65,8 +135,9 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info)
         return status;
     }
 
-    log_message(VISE_LOG_INFO,
-                "SteamControllerVI: plugin loaded; controller backend is not implemented yet.");
+    log_message(
+        VISE_LOG_INFO,
+        "SteamControllerVI: plugin loaded; game context monitoring enabled; controller backend is not implemented yet.");
     return VISE_OK;
 }
 
@@ -81,4 +152,7 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host)
     log_message(VISE_LOG_INFO, "SteamControllerVI: plugin unloaded.");
     g_host = nullptr;
     g_tick_handle = {};
+    g_game_context_provider.bind(nullptr);
+    g_game_context_tracker.reset();
+    g_has_read_status = false;
 }
