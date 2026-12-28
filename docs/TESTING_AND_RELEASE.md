@@ -23,7 +23,7 @@
 | Game context unit tests | Реализованы | classifier priority, Unknown fallback, source flags and transition tracking |
 | Game context runtime smoke test | Вручную проверен 2026-12-28 | GTA VI/VISE log подтверждает OnFoot и InVehicle; тест одной сессии, не CI |
 | Normalizer / Mapper tests | План | Добавить вместе с реализацией соответствующих модулей |
-| SDL / VISE integration | План | Требуется backend или VISE bridge |
+| SDL / VISE Event Bus integration | План | Требуется SDL backend или VISE Event Bus/UI bridge |
 | Game / camera integration | План | Требуется GTA VI и подтверждённые adapters |
 | Hardware matrix | План | Требуется физический контроллер |
 

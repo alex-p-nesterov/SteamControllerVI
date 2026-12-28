@@ -32,7 +32,7 @@
 - `tests/CMakeLists.txt` — единый список test sources, CTest registration и опциональные sanitizers;
 - `tests/README.md` — структура, правила и план тестов для будущих модулей.
 
-CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Реальные unit tests покрывают configuration module и чистую логику GameContext. SDL, VISE runtime, Mapper и остальные integration layers пока описаны как план.
+CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Реальные unit tests покрывают configuration module и чистую логику GameContext. SDL backend, VISE Event Bus/UI bridge, Mapper и остальные integration layers пока описаны как план. Базовое чтение GameContext вручную проверено отдельно.
 
 ### Game context foundation
 
