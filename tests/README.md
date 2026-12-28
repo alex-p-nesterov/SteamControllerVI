@@ -68,7 +68,9 @@ A test must target behavior in implemented code. When the related module does no
 - Deterministic precedence for menu, weapon wheel, swimming, aircraft, vehicle, aiming and on-foot signals.
 - Explicit on-foot signal requirement.
 - Context transition tracker reports only changes.
-- These are pure unit tests; they do not prove VISE runtime integration.
+- These are pure unit tests; they do not load the VISE adapter or prove runtime integration.
+
+A manual GTA VI/VISE smoke test on 2026-12-28 separately observed `OnFoot` and `InVehicle` context logs. It is not part of `scvi_unit_tests` or CI. The sample also contained intermediate `Unknown` states; see [Game context provider](../../docs/GAME_CONTEXT.md) for scope and limitations.
 
 ### Config (implemented)
 

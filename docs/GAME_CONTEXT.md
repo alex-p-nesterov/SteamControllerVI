@@ -2,9 +2,17 @@
 
 ## Status
 
-The game-context foundation is implemented. Runtime native access remains capability-gated.
+**Manual runtime smoke test observed in GTA VI on 2026-12-28.**
 
-The pinned VISE SDK exposes the `natives` capability and a typed NativeInvoker. The VISE profile currently used by this repository may report no native capability while integration is unverified. In that case the provider does not call game natives and reports `NativeCapabilityUnavailable`. The normalized mode remains `Unknown`, except that the VISE host menu state can still be reported when its ABI function is available.
+The VISE log supplied from the game session confirms that the adapter read live player state:
+- `source=available` and `player=valid` were reported;
+- `OnFoot` was observed when `on_foot=yes`;
+- `InVehicle` was observed when `vehicle=yes`;
+- the sample showed script-tick rates from approximately 24.5 to 27.7 Hz.
+
+This confirms the basic player, on-foot and vehicle read path in that tested session. It does not establish support for every GTA VI build or VISE runtime. The adapter continues to check the `natives` capability before every native read and returns `Unknown` when required data is unavailable.
+
+The sample also contains intermediate `Unknown` contexts between concrete states. Their duration and cause have not yet been established. The log showed `menu=closed`; opening the VISE menu was not tested. The VISE menu flag is not the GTA VI pause-menu state.
 
 ## Implemented files
 
@@ -36,11 +44,15 @@ Aiming, swimming, weapon-wheel and aircraft modes exist in the normalized model 
 
 ## Diagnostics
 
-The plugin writes VISE log entries when:
+The plugin sends log entries through the VISE host logger (`host->log`). It does not create or manage a separate log file. The VISE runtime controls the final output destination.
+
+The plugin writes entries when:
 - the provider status changes (ready, partial, missing capability, missing player, or failed native calls);
 - the normalized game context changes.
 
-The log includes mode, source availability, player validity, VISE menu state, on-foot state and vehicle state. It does not write a line on every tick. This keeps the log useful and avoids per-frame noise.
+Each context entry includes mode, source availability, player validity, VISE menu state, on-foot state and vehicle state. It does not write a line on every tick. This avoids per-frame log noise.
+
+The 2026-12-28 runtime sample showed these entries in the VISE log output. It included `OnFoot`, `InVehicle` and intermediate `Unknown` states. The current implementation does not debounce or suppress short `Unknown` transitions.
 
 ## Tests
 
@@ -52,4 +64,4 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-The unit tests do not require GTA VI or a VISE runtime. They verify the pure classifier and transition tracker. They do not prove runtime Native API availability.
+The unit tests do not require GTA VI or a VISE runtime. They verify the pure classifier and transition tracker. The manual runtime smoke test recorded above is separate from these automated tests. It confirms the basic read path only; it does not prove aiming, swimming, aircraft, weapon-wheel or GTA pause-menu detection.

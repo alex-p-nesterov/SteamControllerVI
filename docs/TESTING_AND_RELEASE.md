@@ -1,6 +1,6 @@
 # Тестирование, диагностика и выпуск
 
-Дата документа: 2026-12-27.
+Дата документа: 2026-12-28.
 
 ## 1. Цель
 
@@ -21,6 +21,7 @@
 | Config unit tests | Реализованы | defaults, ranges, schema round-trip, migration, malformed input, canonical files |
 | Shared C++ test runner | Реализован | case registration, assertions, exception handling, test summary |
 | Game context unit tests | Реализованы | classifier priority, Unknown fallback, source flags and transition tracking |
+| Game context runtime smoke test | Вручную проверен 2026-12-28 | GTA VI/VISE log подтверждает OnFoot и InVehicle; тест одной сессии, не CI |
 | Normalizer / Mapper tests | План | Добавить вместе с реализацией соответствующих модулей |
 | SDL / VISE integration | План | Требуется backend или VISE bridge |
 | Game / camera integration | План | Требуется GTA VI и подтверждённые adapters |
@@ -49,7 +50,7 @@
 - единый runner, который сообщает имя каждого test case и возвращает ненулевой exit code при ошибках;
 - CTest target `scvi_unit_tests`.
 
-Сейчас исполняются config tests и pure unit tests для GameContext. Тесты не вызывают VISE Native API. Для Mapper, Normalizer, SDL, VISE runtime bridge и hardware test groups пока нет исполняемых integration tests.
+Сейчас исполняются config tests и pure unit tests для GameContext. Unit tests не вызывают VISE Native API. Отдельно выполнен ручной smoke test VISE GameContext adapter в GTA VI; он не автоматизирован и не входит в CI. Для Mapper, Normalizer, SDL, VISE Event Bus/runtime bridge и hardware test groups пока нет исполняемых автоматизированных integration tests.
 
 Mapper и config должны собираться без SDL, VISE и GTA VI.
 
@@ -475,8 +476,22 @@ Game output backend:
 - [Valve Steam Controller specifications](https://store.steampowered.com/hardware/steamcontroller)
 
 
-## Game context tests
+## Game context tests and runtime smoke test
 
-The game-context unit tests run in the shared `scvi_unit_tests` executable. They verify mode precedence, explicit signal requirements, safe `Unknown` fallback and transition tracking.
+### Automated unit tests
 
-They do not load the VISE adapter and do not call GTA VI natives. Runtime validation requires a VISE build with the `natives` capability and a supported game profile. See [Game context provider](GAME_CONTEXT.md).
+The game-context unit tests run in the shared `scvi_unit_tests` executable. They verify mode precedence, explicit signal requirements, safe `Unknown` fallback and transition tracking. They do not load the VISE adapter and do not call GTA VI natives.
+
+### Manual runtime smoke test — 2026-12-28
+
+A user-provided VISE log from a GTA VI session showed:
+- `source=available` and `player=valid`;
+- `mode=OnFoot` with `on_foot=yes`;
+- `mode=InVehicle` with `vehicle=yes`;
+- script-tick rates of approximately 24.5–27.7 Hz in the supplied sample.
+
+The sample also showed intermediate `Unknown` contexts. Their cause and duration were not established. Only `menu=closed` was observed; open-menu behavior was not tested.
+
+This is a manual smoke test of the basic player/on-foot/vehicle read path. It does not verify all game builds, aiming, swimming, aircraft, weapon wheel, pause-menu detection, or controller profile switching. The exact GTA VI build fingerprint and VISE runtime/ABI were not recorded.
+
+The log messages are sent through the VISE host logger. The plugin does not create a dedicated log file; the output destination is selected by VISE. See [Game context provider](GAME_CONTEXT.md).

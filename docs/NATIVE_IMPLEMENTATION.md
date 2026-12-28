@@ -523,6 +523,8 @@ The adapter runs from the VISE script tick. It checks the `natives` capability b
 
 Missing capability or missing native results produce `Unknown` rather than a guessed mode. Aiming, swimming, aircraft and weapon-wheel states remain reserved until their native signatures are verified.
 
-The plugin logs provider status changes and normalized context transitions. It does not log every tick. Each context log contains mode, source availability, player validity, VISE menu state, on-foot state and vehicle state. See [Game context provider](GAME_CONTEXT.md).
+The plugin logs provider status changes and normalized context transitions. It does not log every tick. Each context log contains mode, source availability, player validity, VISE menu state, on-foot state and vehicle state. Log entries are sent through `host->log()`; the plugin does not create a private log file, and VISE controls the output destination. See [Game context provider](GAME_CONTEXT.md).
 
-Do not connect profile switching to this provider until runtime integration is verified. Unit tests cover only the pure classifier and transition tracker.
+A manual GTA VI smoke test on 2026-12-28 observed `source=available`, `player=valid`, `OnFoot` and `InVehicle`. The sample also contained intermediate `Unknown` states. Their cause and duration are not established. The observed script-tick rate was approximately 24.5–27.7 Hz in that session; this is an observation, not a timing guarantee.
+
+Basic runtime reading is now observed, but do not connect profile switching yet. Repeat the test with the game build fingerprint and VISE runtime/ABI recorded, check open/close VISE menu transitions, and investigate the intermediate `Unknown` states. Unit tests still cover only the pure classifier and transition tracker.

@@ -19,7 +19,7 @@
 
 Документация описывает целевую реализацию. Она не означает, что все функции уже реализованы в исходном коде.
 
-Ветка main содержит базовую конфигурационную основу. В feature/game-context-provider-logging дополнительно реализованы GameContextProvider, безопасная проверка VISE native capability, переходы состояний и диагностические логи. Runtime-доступ к игровым Native Functions остаётся условным до подтверждения capability.
+Ветка main содержит базовую конфигурационную основу. В feature/game-context-provider-logging дополнительно реализованы GameContextProvider, безопасная проверка VISE native capability, переходы состояний и диагностические логи. Ручная проверка в GTA VI от 2026-12-28 подтвердила базовое чтение состояний OnFoot и InVehicle через VISE в одной игровой сессии. Это не подтверждает поддержку всех game builds или дополнительных режимов; промежуточные Unknown states требуют дальнейшего наблюдения.
 - CMake entry point и сборку C++20 plugin;
 - минимальный VISE plugin lifecycle на ABI 1.0;
 - typed configuration model v2 в native/include/controller_config.hpp;
@@ -28,7 +28,7 @@
 - reusable native test runner и config unit tests: defaults, validation, schema v2 round-trip, schema v1 migration и проверка canonical JSON/schema файлов;
 - placeholder Luau script.
 
-В репозитории реализованы typed configuration model v2, native validation, JSON parsing/serialization, миграция schema v1 → v2 и unit tests для конфигурации. CMake использует nlohmann/json 3.12.0 с проверкой SHA-256. CI проверяет Windows plugin build и выполняет portable unit tests под Clang ASan/UBSan. SDL3/HID backend, device discovery, Mapper, GameControlSink, camera hook, VISE Event Bus bridge и настройки UI пока не реализованы. Актуальные этапы и критерии приёмки приведены в [Roadmap](ROADMAP.md).
+В репозитории реализованы typed configuration model v2, native validation, JSON parsing/serialization, миграция schema v1 → v2, config unit tests и GameContext unit tests. CMake использует nlohmann/json 3.12.0 с проверкой SHA-256. CI проверяет Windows plugin build и выполняет portable unit tests под Clang ASan/UBSan. Базовое чтение player/on-foot/vehicle state дополнительно проверено вручную в GTA VI/VISE. SDL3/HID backend, device discovery, Mapper, GameControlSink, camera hook, VISE Event Bus bridge и настройки UI пока не реализованы. Актуальные этапы и критерии приёмки приведены в [Roadmap](ROADMAP.md).
 
 ## Зафиксированная версия внешних API
 

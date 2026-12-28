@@ -2,7 +2,7 @@
 
 A VISE native mod project for Steam Controller 2026 input on GTA VI.
 
-**Status:** native configuration foundation implemented. The repository contains a minimal VISE plugin lifecycle, a typed schema v2 configuration model, native JSON validation/serialization, and schema v1 migration. SDL3/HID device discovery, Steam Controller decoding, game-input injection, and the in-game settings UI are not implemented yet.
+**Status:** native configuration foundation and initial VISE game-context provider implemented. A manual GTA VI smoke test confirmed on-foot and in-vehicle detection in one session. SDL3/HID device discovery, Steam Controller decoding, game-input injection, and the in-game settings UI are not implemented yet.
 
 ## Goals
 
@@ -69,6 +69,7 @@ See [docs/README.md](docs/README.md) for the full implementation guide. The docu
 
 - [Implementation guide](docs/IMPLEMENTATION_GUIDE.md) — architecture, dependencies, stages and lifecycle.
 - [Native implementation](docs/NATIVE_IMPLEMENTATION.md) — C++ modules, worker lifecycle, Event Bus bridge and CMake integration.
+- [Game context provider](docs/GAME_CONTEXT.md) — VISE player-state reads, runtime smoke-test evidence, transition logs and limitations.
 - [SDL3 input backend](docs/INPUT_BACKEND.md) — device discovery, touchpads, paddles, sensors and haptics.
 - [Mapper algorithms](docs/MAPPER_AND_ALGORITHMS.md) — normalized state, deadzones, D-pad sectors, gyro and paddle state machine.
 - [Game input and camera hook](docs/GAME_INPUT_AND_CAMERA_HOOK.md) — VISE hooks, build checks, VODKA conflicts and output-path limitations.
@@ -92,7 +93,7 @@ The **Cleanup GitHub Actions runs** workflow is manual. Select one mode:
 
 The workflow starts in dry-run mode. Review its run summary first. To delete runs, set `dry_run` to `false` and enter `DELETE` in the confirmation field. The cleanup excludes the current cleanup run and all queued or running workflows. Deleting a workflow run also removes its logs and artifacts. It does not delete Actions caches.
 
-The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Only configuration tests are implemented today; backend, mapper, VISE, game and hardware test groups are planned and documented there.
+The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Configuration and GameContext unit tests are implemented. A separate manual GTA VI/VISE smoke test confirmed basic player/on-foot/vehicle reads; backend, mapper, broader VISE integration, camera, game-output and hardware test groups remain planned.
 
 ## Current implementation
 
@@ -102,6 +103,7 @@ The shared test harness and current coverage are documented in [tests/README.md]
 - [x] Configuration defaults and schema v2.
 - [x] Native JSON validation, serialization and schema v1 migration.
 - [x] Controller configuration types, strict validation, serialization, migration and unit tests.
+- [x] Initial GameContext provider, VISE adapter and transition diagnostics; basic OnFoot/InVehicle runtime smoke test recorded.
 - [ ] SDL3/HID backend.
 - [ ] Steam Controller 2026 device identification and capability probing.
 - [ ] Gyro and touchpad calibration.

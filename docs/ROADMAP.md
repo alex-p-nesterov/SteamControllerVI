@@ -1,6 +1,6 @@
 # Roadmap разработки SteamControllerVI
 
-Дата сверки с исходным кодом: 2026-12-27.
+Дата сверки с исходным кодом: 2026-12-28.
 
 Этот документ задаёт порядок реализации. Статус отражает код в текущей ветке, а не проектные примеры или планы. Этап считается завершённым только после выполнения его критериев приёмки.
 
@@ -36,7 +36,7 @@ CI выполняет Windows x64 build/plugin tests и отдельный Clang
 
 ### Game context foundation
 
-**Статус: частично реализовано в этой ветке.**
+**Статус: частично реализовано; базовое чтение игрового состояния проверено вручную в GTA VI.**
 
 Добавлено:
 - независимые `GameContext`, `GameMode` и `IGameContextProvider`;
@@ -47,14 +47,23 @@ CI выполняет Windows x64 build/plugin tests и отдельный Clang
 - журналирование изменений состояния и статуса provider;
 - unit tests для приоритетов классификатора и отслеживания переходов.
 
+**Результат ручной проверки в игре (2026-12-28):**
+- VISE log показал `source=available` и `player=valid`;
+- в игре наблюдались переходы в `OnFoot` и `InVehicle`;
+- наблюдаемая частота script ticks в предоставленном фрагменте составляла примерно 24.5–27.7 Hz;
+- между известными режимами встречались записи `Unknown`. Причина и длительность этих состояний пока не установлены;
+- был виден только статус `menu=closed`. Проверка открытого VISE menu не выполнялась.
+
+Это ручной smoke test одной игровой сессии. Build fingerprint, точная версия runtime и формальная повторяемость теста в записи не указаны. Результат не является доказательством работы на всех версиях GTA VI или VISE.
+
 Ограничения:
-- профиль VISE 1.0.2.1 может не предоставлять capability `natives`, пока runtime integration не подтверждена;
 - aiming, swimming, aircraft и weapon wheel пока не читаются;
+- VISE menu/UI state не определяет GTA VI pause menu;
+- короткие переходы в `Unknown` пока не фильтруются и не имеют установленной причины;
 - переключение controller profiles ещё не подключено;
-- unit tests не подтверждают работу в GTA VI runtime.
+- unit tests не подтверждают runtime интеграцию, а ручной smoke test проверяет только базовое чтение player/on-foot/vehicle state.
 
-**Следующие критерии приёмки:** подтвердить VISE native capability в целевом runtime, проверить чтение player/vehicle states в игре и добавить integration tests для реальных переходов.
-
+**Следующие критерии приёмки:** повторить runtime-проверку на целевом build с фиксацией GTA VI build fingerprint и VISE runtime/ABI; проверить открытие и закрытие VISE menu; определить длительность и условия переходов в `Unknown`; повторить проверку после изменений provider. Не подключать переключение профилей до выполнения этих критериев.
 ## План этапов
 
 ### Этап 1 — Device discovery POC
@@ -219,7 +228,7 @@ CI выполняет Windows x64 build/plugin tests и отдельный Clang
 
 ## Тестовые gates
 
-Текущий CI подтверждает компиляцию Windows plugin, выполнение существующих config tests и выполнение portable native tests под ASan/UBSan. Он не подтверждает работу SDL, VISE runtime, camera hook, GameControlSink или физического контроллера.
+Текущий CI подтверждает компиляцию Windows plugin, выполнение config и GameContext unit tests, а также portable native tests под ASan/UBSan. Ручной smoke test GameContext в GTA VI/VISE выполнен отдельно и не является CI test. CI не подтверждает работу SDL, camera hook, GameControlSink или физического контроллера; другие VISE integration layers также требуют отдельных проверок.
 
 Новые production modules должны добавлять unit/contract tests в том же commit. Integration и hardware tests добавляются, когда появляется реальная среда их запуска. Каждый test layer должен иметь отдельные критерии приёмки и точный отчёт о том, где он выполнялся.
 

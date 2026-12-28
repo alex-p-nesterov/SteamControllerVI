@@ -1,6 +1,6 @@
 # SteamControllerVI — полное руководство по реализации
 
-Дата технической проверки: 2026-12-27. Документ описывает архитектуру и технические контракты. Реальный статус и порядок работ указаны в [Roadmap разработки](ROADMAP.md). Структура и соглашения для тестов описаны в [tests/README.md](../tests/README.md).
+Дата технической проверки: 2026-12-28. Документ описывает архитектуру и технические контракты. Реальный статус и порядок работ указаны в [Roadmap разработки](ROADMAP.md). Структура и соглашения для тестов описаны в [tests/README.md](../tests/README.md).
 
 ## 1. Цель и границы проекта
 
@@ -33,8 +33,10 @@ SteamControllerVI — Windows x64 мод для GTA VI, загружаемый V
 | Файл | Текущее содержимое | Следующая задача |
 |---|---|---|
 | CMakeLists.txt | Корневой CMake, C++20, VISE SDK include path, tests option, pinned nlohmann/json 3.12.0 с SHA-256 | Добавить и закрепить SDL3 dependency |
-| native/CMakeLists.txt | Сборка SteamControllerVI.asi из plugin.cpp и controller_config.cpp | Подключить backend, mapper, VISE bridge |
-| native/src/plugin.cpp | Минимальные init/shutdown, tick registration, log | Добавить event bridge, lifecycle, backend ownership, статус |
+| native/CMakeLists.txt | Сборка SteamControllerVI.asi из plugin.cpp, controller_config.cpp, game_context.cpp и vise_game_context_provider.cpp | Подключить backend, mapper, VISE bridge |
+| native/src/plugin.cpp | Plugin init/shutdown, tick registration, GameContext polling, status/transition logs | Добавить event bridge, controller lifecycle и runtime status |
+| native/src/game_context.cpp | Pure GameMode classifier, context builder and transition tracker | Расширять только вместе с unit tests |
+| native/src/vise_game_context_provider.cpp | VISE adapter for player ped, on-foot and vehicle state | Добавлять natives только после проверки SDK signatures/runtime capability |
 | native/include/controller_config.hpp | Typed schema v2 model: global settings, named profiles, both touchpads, gyro, 4 paddles and haptics | Расширять только при подтверждённой необходимости Mapper/runtime |
 | native/src/controller_config.cpp | Defaults, strict native validation, JSON parse/serialize and v1 → v2 migration | Keep model/parser tests in sync with any schema change |
 | config/default.json | Canonical schema v2 default profile with four independent paddle bindings | Keep it aligned with config/schema.json and C++ model |
