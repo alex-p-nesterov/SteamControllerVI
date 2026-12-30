@@ -86,6 +86,15 @@ jobs:
             throw "Input probe smoke test failed with exit code $LASTEXITCODE"
           }
 
+      - name: Verify SDL3 gamepad event logging
+        shell: pwsh
+        run: |
+          $probe = Join-Path $env:GITHUB_WORKSPACE "build/tools/Release/scvi_input_probe.exe"
+          & $probe --self-test-events
+          if ($LASTEXITCODE -ne 0) {
+            throw "SDL3 gamepad event logging self-test failed with exit code $LASTEXITCODE"
+          }
+
       - name: Upload SDL3 input probe
         uses: actions/upload-artifact@v4
         with:

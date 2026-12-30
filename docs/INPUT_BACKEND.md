@@ -433,7 +433,9 @@ SDL документация устанавливает:
 - если SDL gamepad events отключены, приложение должно самостоятельно вызывать SDL_UpdateGamepads();
 - getter functions, используемые здесь, имеют свои thread-safety contracts — соблюдать их отдельно.
 
-Текущий `Sdl3Backend` сохраняет состояние gamepad-event processing, отключает gamepad events для собственного SDL instance и вызывает `SDL_UpdateGamepads()` перед enumeration/polling. При shutdown он восстанавливает предыдущее boolean состояние events. Он не вызывает `SDL_PollEvent()` или `SDL_PumpEvents()`. Один владелец должен сериализовать все вызовы одного backend instance.
+Текущий `Sdl3Backend` сохраняет состояние gamepad-event processing и по умолчанию отключает gamepad events. В этом режиме backend вызывает `SDL_UpdateGamepads()` перед enumeration/polling. При shutdown он восстанавливает предыдущее состояние events. Это режим для worker-контекста, который не владеет SDL event loop.
+
+Standalone `scvi_input_probe --event-log` временно включает gamepad events. Пробник вызывает `SDL_PollEvent()` на главном потоке и записывает каждый `SDL_EVENT_GAMEPAD_BUTTON_DOWN` и `SDL_EVENT_GAMEPAD_BUTTON_UP` с временной меткой. В event mode backend не вызывает дополнительный `SDL_UpdateGamepads()`: обновление и создание событий выполняет SDL event loop. Команда `--self-test-events` проверяет очередь и декодирование событий без физического контроллера.
 
 Предпочтительная схема для VISE plugin, который не управляет SDL main loop игры:
 - вызывать SDL_UpdateGamepads() в controller worker;
@@ -539,6 +541,8 @@ true означает, что функция реально доступна у 
 - [SDL_GamepadEventsEnabled](https://wiki.libsdl.org/SDL3/SDL_GamepadEventsEnabled)
 - [SDL_SetGamepadEventsEnabled](https://wiki.libsdl.org/SDL3/SDL_SetGamepadEventsEnabled)
 - [SDL_PollEvent](https://wiki.libsdl.org/SDL3/SDL_PollEvent)
+- [SDL_GamepadButtonEvent](https://wiki.libsdl.org/SDL3/SDL_GamepadButtonEvent)
+- [SDL_SetGamepadEventsEnabled](https://wiki.libsdl.org/SDL3/SDL_SetGamepadEventsEnabled)
 - [Steam Controller specifications](https://store.steampowered.com/hardware/steamcontroller)
 - [Steam Controller (2026) SDL support issue](https://github.com/libsdl-org/SDL/issues/15471)
 - [Linux HID Steam driver](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-steam.c)

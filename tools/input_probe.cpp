@@ -30,6 +30,8 @@ void handle_signal(int)
 struct Options {
     bool list_only{false};
     bool watch_reconnect{false};
+    bool event_log{false};
+    bool self_test_events{false};
     std::optional<std::size_t> device_index;
     std::uint32_t duration_seconds{0};
 };
@@ -40,9 +42,12 @@ void print_usage()
         << "SteamControllerVI SDL3 input probe\n\n"
         << "Usage:\n"
         << "  scvi_input_probe --list\n"
-        << "  scvi_input_probe [--device-index N] [--duration-seconds N]\n"
-        << "  scvi_input_probe --watch [--device-index N] [--duration-seconds N]\n\n"
+        << "  scvi_input_probe --self-test-events\n"
+        << "  scvi_input_probe [--event-log] [--device-index N] [--duration-seconds N]\n"
+        << "  scvi_input_probe --watch [--event-log] [--device-index N] [--duration-seconds N]\n\n"
         << "Without --duration-seconds, polling continues until Ctrl+C.\n"
+        << "--event-log records every SDL gamepad button DOWN/UP event.\n"
+        << "--self-test-events tests the SDL event queue without hardware.\n"
         << "--watch reopens the initially selected device after reconnect.\n";
 }
 
@@ -79,6 +84,14 @@ bool parse_options(int argc, char** argv, Options& options)
             options.watch_reconnect = true;
             continue;
         }
+        if (argument == "--event-log") {
+            options.event_log = true;
+            continue;
+        }
+        if (argument == "--self-test-events") {
+            options.self_test_events = true;
+            continue;
+        }
         if (argument == "--device-index" || argument == "--duration-seconds") {
             if (index + 1 >= argc) {
                 std::cerr << "Missing value for " << argument << ".\n";
@@ -100,6 +113,17 @@ bool parse_options(int argc, char** argv, Options& options)
         }
 
         std::cerr << "Unknown argument: " << argument << '\n';
+        return false;
+    }
+
+    if (options.list_only && (options.event_log || options.self_test_events)) {
+        std::cerr << "--list cannot be combined with event logging options.\n";
+        return false;
+    }
+    if (options.self_test_events &&
+        (options.event_log || options.watch_reconnect || options.device_index.has_value() ||
+         options.duration_seconds > 0)) {
+        std::cerr << "--self-test-events cannot be combined with device options.\n";
         return false;
     }
 
@@ -313,6 +337,170 @@ void print_sample(const scvi::input::ControllerSample& sample)
     std::cout << '\n';
 }
 
+constexpr std::array<SDL_GamepadButton, 4> kPaddleButtons{{
+    SDL_GAMEPAD_BUTTON_LEFT_PADDLE1,
+    SDL_GAMEPAD_BUTTON_LEFT_PADDLE2,
+    SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1,
+    SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2
+}};
+
+constexpr std::array<std::string_view, 4> kPaddleNames{{
+    "LeftPaddleUpper",
+    "LeftPaddleLower",
+    "RightPaddleUpper",
+    "RightPaddleLower"
+}};
+
+struct PaddleEventTransition {
+    SDL_GamepadButton button;
+    bool down;
+};
+
+struct PaddleEventCounts {
+    std::array<std::uint32_t, kPaddleButtons.size()> down{};
+    std::array<std::uint32_t, kPaddleButtons.size()> up{};
+    std::vector<PaddleEventTransition> sequence;
+};
+
+const char* gamepad_button_name(SDL_GamepadButton button) noexcept
+{
+    switch (button) {
+    case SDL_GAMEPAD_BUTTON_LEFT_PADDLE1:
+        return "LeftPaddleUpper";
+    case SDL_GAMEPAD_BUTTON_LEFT_PADDLE2:
+        return "LeftPaddleLower";
+    case SDL_GAMEPAD_BUTTON_RIGHT_PADDLE1:
+        return "RightPaddleUpper";
+    case SDL_GAMEPAD_BUTTON_RIGHT_PADDLE2:
+        return "RightPaddleLower";
+    default:
+        if (const char* name = SDL_GetGamepadStringForButton(button)) {
+            return name;
+        }
+        return "Unknown";
+    }
+}
+
+std::optional<std::size_t> paddle_index(SDL_GamepadButton button) noexcept
+{
+    for (std::size_t index = 0; index < kPaddleButtons.size(); ++index) {
+        if (kPaddleButtons[index] == button) {
+            return index;
+        }
+    }
+    return std::nullopt;
+}
+
+void drain_gamepad_button_events(
+    SDL_JoystickID selected_instance_id,
+    PaddleEventCounts& counts)
+{
+    SDL_Event event{};
+    while (SDL_PollEvent(&event)) {
+        if (event.type != SDL_EVENT_GAMEPAD_BUTTON_DOWN &&
+            event.type != SDL_EVENT_GAMEPAD_BUTTON_UP) {
+            continue;
+        }
+
+        const SDL_GamepadButtonEvent& button_event = event.gbutton;
+        if (button_event.which != selected_instance_id) {
+            continue;
+        }
+
+        const auto button = static_cast<SDL_GamepadButton>(button_event.button);
+        const bool down = event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN;
+        std::cout << "Button event @" << button_event.timestamp << " ns"
+                  << " | instance=" << button_event.which
+                  << " | " << gamepad_button_name(button)
+                  << " | " << (down ? "DOWN" : "UP") << '\n';
+
+        if (const auto index = paddle_index(button)) {
+            counts.sequence.push_back({button, down});
+            if (down) {
+                ++counts.down[*index];
+            } else {
+                ++counts.up[*index];
+            }
+        }
+    }
+}
+
+void print_paddle_event_totals(const PaddleEventCounts& counts)
+{
+    std::cout << "\nPaddle event totals:\n";
+    for (std::size_t index = 0; index < kPaddleButtons.size(); ++index) {
+        std::cout << "  " << kPaddleNames[index]
+                  << ": DOWN=" << counts.down[index]
+                  << " UP=" << counts.up[index] << '\n';
+    }
+}
+
+int run_event_log_self_test()
+{
+    SDL_SetGamepadEventsEnabled(true);
+    if (!SDL_GamepadEventsEnabled() ||
+        !SDL_EventEnabled(SDL_EVENT_GAMEPAD_BUTTON_DOWN) ||
+        !SDL_EventEnabled(SDL_EVENT_GAMEPAD_BUTTON_UP)) {
+        std::cerr << "SDL gamepad button events could not be enabled.\n";
+        return 1;
+    }
+
+    // Drain events left by SDL initialization before injecting test events.
+    SDL_Event discarded{};
+    while (SDL_PollEvent(&discarded)) {
+    }
+
+    constexpr SDL_JoystickID test_instance_id = 0x53435649U;
+    for (const SDL_GamepadButton button : kPaddleButtons) {
+        for (const bool down : {true, false}) {
+            SDL_Event event{};
+            event.type = down
+                ? SDL_EVENT_GAMEPAD_BUTTON_DOWN
+                : SDL_EVENT_GAMEPAD_BUTTON_UP;
+            event.gbutton.timestamp = SDL_GetTicksNS();
+            event.gbutton.which = test_instance_id;
+            event.gbutton.button = static_cast<Uint8>(button);
+            event.gbutton.down = down;
+            if (!SDL_PushEvent(&event)) {
+                std::cerr << "Could not enqueue synthetic gamepad event: "
+                          << SDL_GetError() << '\n';
+                return 1;
+            }
+        }
+    }
+
+    PaddleEventCounts counts{};
+    drain_gamepad_button_events(test_instance_id, counts);
+    print_paddle_event_totals(counts);
+
+    for (std::size_t index = 0; index < kPaddleButtons.size(); ++index) {
+        if (counts.down[index] != 1 || counts.up[index] != 1) {
+            std::cerr << "SDL event queue self-test failed for "
+                      << kPaddleNames[index] << ".\n";
+            return 1;
+        }
+    }
+
+    if (counts.sequence.size() != kPaddleButtons.size() * 2) {
+        std::cerr << "SDL event queue self-test received an unexpected number "
+                  << "of paddle transitions.\n";
+        return 1;
+    }
+    for (std::size_t index = 0; index < counts.sequence.size(); ++index) {
+        const SDL_GamepadButton expected_button = kPaddleButtons[index / 2];
+        const bool expected_down = index % 2 == 0;
+        if (counts.sequence[index].button != expected_button ||
+            counts.sequence[index].down != expected_down) {
+            std::cerr << "SDL event queue self-test received paddle transitions "
+                      << "in an unexpected order.\n";
+            return 1;
+        }
+    }
+
+    std::cout << "SDL gamepad event queue self-test passed.\n";
+    return 0;
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -341,6 +529,12 @@ int main(int argc, char** argv)
     if (!backend.initialize(error)) {
         std::cerr << "SDL initialization failed: " << error << '\n';
         return 1;
+    }
+
+    if (options.self_test_events) {
+        const int result = run_event_log_self_test();
+        backend.shutdown();
+        return result;
     }
 
     const auto devices = backend.enumerate_devices(&error);
@@ -388,6 +582,21 @@ int main(int argc, char** argv)
     }
     print_capabilities(backend.capabilities(), *device);
 
+    SDL_JoystickID active_instance_id =
+        static_cast<SDL_JoystickID>(reconnect_target.instance_id);
+    PaddleEventCounts paddle_event_counts{};
+    if (options.event_log) {
+        SDL_SetGamepadEventsEnabled(true);
+        if (!SDL_GamepadEventsEnabled()) {
+            std::cerr << "Could not enable SDL gamepad events.\n";
+            backend.close_device();
+            backend.shutdown();
+            return 1;
+        }
+        std::cout << "\nButton event logging enabled. "
+                  << "Each SDL button DOWN/UP transition is recorded.\n";
+    }
+
     std::signal(SIGINT, handle_signal);
     const auto start = std::chrono::steady_clock::now();
     auto last_print = start - std::chrono::seconds(1);
@@ -407,6 +616,10 @@ int main(int argc, char** argv)
     while (g_running != 0) {
         const auto now = std::chrono::steady_clock::now();
 
+        if (options.event_log) {
+            drain_gamepad_button_events(active_instance_id, paddle_event_counts);
+        }
+
         if (options.duration_seconds > 0 &&
             now - start >= std::chrono::seconds(options.duration_seconds)) {
             break;
@@ -416,6 +629,7 @@ int main(int argc, char** argv)
             scvi::input::ControllerSample sample{};
             if (!backend.update(sample, error)) {
                 std::cerr << "Input polling stopped: " << error << '\n';
+                active_instance_id = 0;
                 if (!options.watch_reconnect) {
                     break;
                 }
@@ -452,6 +666,8 @@ int main(int argc, char** argv)
                         if (backend.open_device(matching_instance_id, error)) {
                             const auto* reconnected_device = backend.current_device();
                             if (reconnected_device != nullptr) {
+                                active_instance_id =
+                                    static_cast<SDL_JoystickID>(reconnected_device->instance_id);
                                 std::cout << "\nReconnected device: "
                                           << reconnected_device->name
                                           << " | instance="
@@ -478,7 +694,13 @@ int main(int argc, char** argv)
             }
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(8));
+        std::this_thread::sleep_for(
+            options.event_log ? std::chrono::milliseconds(1)
+                              : std::chrono::milliseconds(8));
+    }
+
+    if (options.event_log) {
+        print_paddle_event_totals(paddle_event_counts);
     }
 
     backend.close_device();

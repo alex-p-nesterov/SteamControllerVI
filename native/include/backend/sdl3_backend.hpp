@@ -32,9 +32,10 @@ public:
     [[nodiscard]] bool open_device(std::uint32_t instance_id, std::string& error);
     void close_device() noexcept;
 
-    // Calls SDL_UpdateGamepads() before reading the opened device. On
-    // disconnect, the output is cleared, the handle is closed, and false is
-    // returned so stale button/touch/sensor values cannot remain active.
+    // Reads the current device state. If SDL gamepad events are disabled,
+    // the backend calls SDL_UpdateGamepads(); otherwise the caller must pump
+    // SDL events on the main thread before calling update(). On disconnect,
+    // output is cleared, the handle is closed, and false is returned.
     [[nodiscard]] bool update(ControllerSample& output, std::string& error);
 
     [[nodiscard]] const DeviceInfo* current_device() const noexcept;

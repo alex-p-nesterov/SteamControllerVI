@@ -15,7 +15,7 @@ This phase implements device discovery and physical input sampling only. It does
 - The seven Steam-specific controls are removed from the generic button array after decoding, so they cannot be bound twice as both Misc buttons and typed controls.
 - Disconnect clears the sample and closes the handle. Callers must treat \`false\` from \`update\` as no valid controller state.
 - The backend has no SDL types in its public header. The data model is usable by later Normalizer and Mapper code.
-- A standalone \`scvi_input_probe\` lists devices and prints live samples. It is separate from the VISE plugin and is intended for hardware validation.
+- A standalone \`scvi_input_probe\` lists devices and prints live samples. Its optional \`--event-log\` mode records each SDL gamepad button DOWN/UP event with the SDL timestamp. It is separate from the VISE plugin and is intended for hardware validation.
 
 ## Deliberate limits
 
@@ -63,10 +63,12 @@ List SDL-recognized gamepads:
 .\build\tools\Release\scvi_input_probe.exe --list
 \`\`\`
 
+Verify the SDL event queue without hardware: \`scvi_input_probe.exe --self-test-events\`.
+
 Sample the first device for 30 seconds:
 
 \`\`\`powershell
-.\build\tools\Release\scvi_input_probe.exe --device-index 0 --duration-seconds 30
+.\build\tools\Release\scvi_input_probe.exe --event-log --device-index 0 --duration-seconds 30
 \`\`\`
 
 Omit \`--duration-seconds\` to poll until Ctrl+C. When more than one device is present, select the intended controller explicitly. The index is the current SDL enumeration order and is not a persistent device identity.
@@ -117,11 +119,14 @@ Repeat at least 10 unplug/reconnect cycles for each connection mode before marki
 
 SDL 3.4.10 added support for the new Steam Controller generation, but the upstream Windows tracking discussion documents differences related to Steam Client state, input ownership and individual fields. Therefore the probe must be run with Steam both open and closed. A successful SDL enumeration is not proof that all physical controls or sensors work in every transport mode.
 
-The current implementation intentionally disables SDL Gamepad event delivery for its own SDL instance and calls \`SDL_UpdateGamepads()\` before enumeration and sampling. SDL documents this as the required manual update path when gamepad events are disabled. The backend restores the previous gamepad-event enabled state when it shuts down.
+The backend defaults to disabled SDL Gamepad event delivery and calls \`SDL_UpdateGamepads()\` for worker-friendly polling. The standalone probe can opt into \`--event-log\`: it enables gamepad events and drains SDL\`s event queue on the main thread. In this mode, SDL\`s event loop updates gamepad state and emits button transition events. The backend restores the previous gamepad-event enabled state when it shuts down.
 
 References:
 
 - [SDL 3.4.22 release](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22)
 - [SDL Gamepad API](https://wiki.libsdl.org/SDL3/CategoryGamepad)
 - [SDL_UpdateGamepads](https://wiki.libsdl.org/SDL3/SDL_UpdateGamepads)
+- [SDL_GamepadButtonEvent](https://wiki.libsdl.org/SDL3/SDL_GamepadButtonEvent)
+- [SDL_PollEvent](https://wiki.libsdl.org/SDL3/SDL_PollEvent)
+- [SDL_SetGamepadEventsEnabled](https://wiki.libsdl.org/SDL3/SDL_SetGamepadEventsEnabled)
 - [SDL Steam Controller tracking issue](https://github.com/libsdl-org/SDL/issues/15471)

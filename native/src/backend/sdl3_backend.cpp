@@ -167,9 +167,11 @@ std::vector<DeviceInfo> Sdl3Backend::enumerate_devices(std::string* error) const
         return devices;
     }
 
-    // SDL events are disabled for this backend, so refresh device state
-    // explicitly before querying the current gamepad list.
-    SDL_UpdateGamepads();
+    // Event-driven callers pump SDL's event queue. Refresh device state
+    // manually only when gamepad event delivery is disabled.
+    if (!SDL_GamepadEventsEnabled()) {
+        SDL_UpdateGamepads();
+    }
 
     int count = 0;
     SDL_JoystickID* ids = SDL_GetGamepads(&count);
@@ -343,10 +345,11 @@ bool Sdl3Backend::update(ControllerSample& output, std::string& error)
         return false;
     }
 
-    // The backend deliberately avoids SDL_PollEvent/SDL_PumpEvents. This
-    // allows the probe and the future VISE worker to update gamepad state
-    // without owning SDL's video/event loop.
-    SDL_UpdateGamepads();
+    // Event-driven callers own SDL_PollEvent/SDL_PumpEvents on the main
+    // thread. Retain manual updates for worker contexts with events disabled.
+    if (!SDL_GamepadEventsEnabled()) {
+        SDL_UpdateGamepads();
+    }
 
     if (!SDL_GamepadConnected(impl_->gamepad)) {
         close_device();
