@@ -474,8 +474,15 @@ struct BackendCapabilities {
     bool generic_rumble = false;
     bool trackpad_hd_haptics = false;
     bool grip_hd_haptics = false;
-    bool grip_sense = false;
-    bool stick_capsense = false;
+    // Steam Triton mapped digital controls (not analog CapSense values).
+    bool steam_triton_controls = false;
+    bool qam = false;
+    bool left_touchpad_click = false;
+    bool right_touchpad_click = false;
+    bool left_stick_touch = false;
+    bool right_stick_touch = false;
+    bool left_grip_touch = false;
+    bool right_grip_touch = false;
 };
 ~~~
 
@@ -507,7 +514,8 @@ true означает, что функция реально доступна у 
 - [ ] Accelerometer units и axes проверены.
 - [ ] Generic rumble проверен.
 - [ ] HD haptics не выводится из generic rumble.
-- [ ] CapSense не заявляется на SDL 3.4.x.
+- [x] Steam Triton mapped stick-touch and Grip Sense digital states are decoded into typed fields.
+- [ ] Analog CapSense values are not exposed by the SDL 3.4.22 baseline.
 - [ ] Disconnect освобождает все логические кнопки.
 - [ ] Поведение Steam Client open/closed записано.
 - [ ] Нет race при close/reopen устройства.
