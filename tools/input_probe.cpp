@@ -122,6 +122,7 @@ void print_devices(const std::vector<scvi::input::DeviceInfo>& devices)
         std::cout << "  [" << index << "] "
                   << (device.name.empty() ? "(unnamed device)" : device.name)
                   << " | instance=" << device.instance_id
+                  << " | GUID=" << (device.guid.empty() ? "unknown" : device.guid)
                   << " | VID:PID=" << std::hex << std::setfill('0')
                   << std::setw(4) << device.vendor_id << ':'
                   << std::setw(4) << device.product_id << std::dec
@@ -129,6 +130,9 @@ void print_devices(const std::vector<scvi::input::DeviceInfo>& devices)
                   << '\n';
         if (!device.path.empty()) {
             std::cout << "      path: " << device.path << '\n';
+        }
+        if (!device.serial.empty()) {
+            std::cout << "      serial: " << device.serial << '\n';
         }
         if (!device.mapping.empty()) {
             std::cout << "      mapping: " << device.mapping << '\n';
@@ -143,7 +147,11 @@ void print_capabilities(
     std::cout << "\nOpened device: " << device.name << '\n'
               << "Identity: " << device.vendor_id << ':' << device.product_id
               << " | product version=" << device.product_version
-              << " | firmware version=" << device.firmware_version << '\n'
+              << " | firmware version=" << device.firmware_version
+              << " | GUID=" << device.guid << '\n';
+    if (!device.serial.empty()) {
+        std::cout << "Serial: " << device.serial << '\n';
+    }
               << "Axes:";
     for (std::size_t index = 0; index < capabilities.axes.size(); ++index) {
         if (capabilities.axes[index]) {
