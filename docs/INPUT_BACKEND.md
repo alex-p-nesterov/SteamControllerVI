@@ -460,6 +460,17 @@ Worker cycle:
 ## 14. Runtime capability model
 
 ~~~cpp
+struct SteamControllerCapabilities {
+    bool recognized = false;
+    bool qam = false;
+    bool left_touchpad_click = false;
+    bool right_touchpad_click = false;
+    bool left_stick_touch = false;
+    bool right_stick_touch = false;
+    bool left_grip_touch = false;
+    bool right_grip_touch = false;
+};
+
 struct BackendCapabilities {
     bool gamepad = false;
     bool left_touchpad = false;
@@ -474,15 +485,7 @@ struct BackendCapabilities {
     bool generic_rumble = false;
     bool trackpad_hd_haptics = false;
     bool grip_hd_haptics = false;
-    // Steam Triton mapped digital controls (not analog CapSense values).
-    bool steam_triton_controls = false;
-    bool qam = false;
-    bool left_touchpad_click = false;
-    bool right_touchpad_click = false;
-    bool left_stick_touch = false;
-    bool right_stick_touch = false;
-    bool left_grip_touch = false;
-    bool right_grip_touch = false;
+    SteamControllerCapabilities steam_controller{};
 };
 ~~~
 
