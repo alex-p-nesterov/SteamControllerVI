@@ -20,176 +20,500 @@ Steam Controller mapped controls:
 
 Polling input. Press Ctrl+C to stop.
 
-Input sample @266527800 ns
+Input sample @261895600 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
-    LeftGripTouch=down RightGripTouch=up
-  Axes: LeftX=0.00 LeftY=-0.02 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (0.06, 0.01, 0.00) rad/s
-  Accelerometer: (0.15, 6.28, -7.47) m/s^2
+  Gyro: (0.00, 0.00, 0.00) rad/s
+  Accelerometer: (-0.02, 9.70, 1.78) m/s^2
 
-Input sample @519063900 ns
+Input sample @515090000 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
-    LeftGripTouch=down RightGripTouch=up
-  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.31, -0.00, 0.00) rad/s
-  Accelerometer: (0.12, 6.47, -7.33) m/s^2
+  Gyro: (0.00, 0.00, 0.00) rad/s
+  Accelerometer: (-0.01, 9.69, 1.79) m/s^2
 
-Input sample @775660700 ns
+Input sample @767790500 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.00, 0.00, 0.00) rad/s
+  Accelerometer: (-0.03, 9.71, 1.78) m/s^2
+
+Input sample @1021907900 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=0.00 LeftY=-0.04 RightX=0.02 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (2.51, 0.37, 0.01) rad/s
+  Accelerometer: (-0.13, 10.08, 1.01) m/s^2
+
+Input sample @1279933800 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=0.00 LeftY=-0.04 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.45, -0.01, 0.30) rad/s
+  Accelerometer: (0.79, 10.74, -1.07) m/s^2
+
+Input sample @1532926600 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (1.26, 0.72, 0.02) rad/s
+  Accelerometer: (3.92, 9.56, -2.31) m/s^2
+
+Input sample @1785227700 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.56, 0.02, -0.02) rad/s
-  Accelerometer: (0.57, 6.87, -6.96) m/s^2
+  Gyro: (-0.25, -0.22, -0.41) rad/s
+  Accelerometer: (1.58, 8.65, -4.93) m/s^2
 
-Input sample @1026779100 ns
+Input sample @2039963900 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.39, -0.71, -0.18) rad/s
+  Accelerometer: (-1.03, 7.36, -6.38) m/s^2
+
+Input sample @2294992100 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.05, 0.05, -0.19) rad/s
+  Accelerometer: (0.65, 6.84, -6.67) m/s^2
+
+Input sample @2550258800 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.02, 0.03, -0.06) rad/s
+  Accelerometer: (0.70, 7.60, -6.27) m/s^2
+
+Input sample @2802032900 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.13, 0.01, 0.01) rad/s
+  Accelerometer: (0.32, 7.72, -6.11) m/s^2
+
+Input sample @3058907700 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.30, 0.04, -0.03) rad/s
+  Accelerometer: (0.24, 7.88, -6.14) m/s^2
+
+Input sample @3310938600 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.19, -0.00, 0.01) rad/s
+  Accelerometer: (0.33, 7.73, -6.08) m/s^2
+
+Input sample @3564890000 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.34, 0.03, -0.05) rad/s
+  Accelerometer: (0.27, 7.74, -6.03) m/s^2
+
+Input sample @3822888200 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.10, -0.01, 0.00) rad/s
+  Accelerometer: (0.39, 7.78, -5.95) m/s^2
+
+Input sample @4077882700 ns
   Buttons down: LeftPaddleUpper
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (0.30, 0.02, -0.02) rad/s
-  Accelerometer: (0.08, 7.65, -6.50) m/s^2
+  Gyro: (0.48, 0.02, 0.08) rad/s
+  Accelerometer: (0.68, 6.33, -6.65) m/s^2
 
-Input sample @1281807800 ns
+Input sample @4334148800 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.11, 0.00, 0.00) rad/s
-  Accelerometer: (0.18, 7.06, -6.79) m/s^2
+  Gyro: (0.17, 0.01, -0.01) rad/s
+  Accelerometer: (0.29, 7.71, -6.08) m/s^2
 
-Input sample @1535705500 ns
+Input sample @4587916000 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (0.03, 0.00, 0.00) rad/s
-  Accelerometer: (0.16, 7.30, -6.50) m/s^2
+  Gyro: (0.03, 0.00, -0.02) rad/s
+  Accelerometer: (0.36, 7.47, -6.35) m/s^2
 
-Input sample @1790685800 ns
+Input sample @4845060500 ns
   Buttons down: LeftPaddleLower
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
-    LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.00 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (0.09, 0.00, 0.00) rad/s
-  Accelerometer: (0.18, 6.95, -6.80) m/s^2
+  Gyro: (-0.11, -0.01, 0.02) rad/s
+  Accelerometer: (0.12, 7.29, -6.35) m/s^2
 
-Input sample @2043577500 ns
+Input sample @5098862600 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=0.00 LeftY=-0.02 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.03, 0.00, -0.00) rad/s
-  Accelerometer: (0.15, 7.34, -6.49) m/s^2
+  Gyro: (-0.03, -0.00, 0.00) rad/s
+  Accelerometer: (0.30, 7.53, -6.26) m/s^2
 
-Input sample @2298964800 ns
+Input sample @5353626000 ns
+  Buttons down: LeftPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.28, -0.02, 0.02) rad/s
+  Accelerometer: (0.22, 7.62, -6.35) m/s^2
+
+Input sample @5610853500 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.01, -0.00, -0.00) rad/s
+  Accelerometer: (0.30, 7.55, -6.26) m/s^2
+
+Input sample @5861151200 ns
+  Buttons down: LeftPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.14, 0.00, 0.03) rad/s
+  Accelerometer: (0.26, 7.38, -6.38) m/s^2
+
+Input sample @6118140000 ns
+  Buttons down: LeftPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.03, 0.18, -0.13) rad/s
+  Accelerometer: (0.10, 7.49, -6.33) m/s^2
+
+Input sample @6375161100 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.11, -0.01, 0.01) rad/s
+  Accelerometer: (0.27, 7.49, -6.33) m/s^2
+
+Input sample @6627826100 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.27, -0.05, 0.05) rad/s
+  Accelerometer: (0.29, 7.50, -6.44) m/s^2
+
+Input sample @6881992000 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.25, 0.03, -0.03) rad/s
+  Accelerometer: (0.29, 7.73, -6.16) m/s^2
+
+Input sample @7133820200 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.00, -0.01, 0.00) rad/s
+  Accelerometer: (0.29, 7.57, -6.21) m/s^2
+
+Input sample @7390918300 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.01 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=-0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.11, -0.04, 0.04) rad/s
-  Accelerometer: (0.13, 7.31, -6.38) m/s^2
+  Gyro: (-0.30, 0.07, -0.04) rad/s
+  Accelerometer: (0.40, 7.70, -6.38) m/s^2
 
-Input sample @2552658400 ns
+Input sample @7645973700 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.03, -0.00, -0.00) rad/s
+  Accelerometer: (0.30, 7.57, -6.19) m/s^2
+
+Input sample @7898969400 ns
   Buttons down: RightPaddleUpper
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
-    LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (0.01, 0.00, -0.01) rad/s
-  Accelerometer: (0.17, 6.92, -6.79) m/s^2
+  Gyro: (0.22, -0.02, 0.06) rad/s
+  Accelerometer: (0.28, 7.50, -6.27) m/s^2
 
-Input sample @2809398600 ns
+Input sample @8152533500 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.08, 0.02, -0.01) rad/s
+  Accelerometer: (0.31, 7.80, -5.97) m/s^2
+
+Input sample @8406422600 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.00, -0.04, 0.02) rad/s
+  Accelerometer: (0.29, 7.73, -6.01) m/s^2
+
+Input sample @8658965200 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.04, 0.00, 0.00) rad/s
-  Accelerometer: (0.16, 7.54, -6.24) m/s^2
+  Gyro: (-0.36, 0.08, -0.05) rad/s
+  Accelerometer: (0.28, 7.26, -6.54) m/s^2
 
-Input sample @3065536300 ns
+Input sample @8916848600 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.03, -0.02, 0.06) rad/s
+  Accelerometer: (0.35, 7.56, -6.12) m/s^2
+
+Input sample @9170307800 ns
+  Buttons down: RightPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.02, -0.00, 0.04) rad/s
+  Accelerometer: (0.45, 7.43, -6.15) m/s^2
+
+Input sample @9424911700 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.02, -0.01, -0.00) rad/s
+  Accelerometer: (0.39, 7.72, -5.97) m/s^2
+
+Input sample @9676925400 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.02, -0.09, 0.14) rad/s
+  Accelerometer: (0.40, 7.88, -5.88) m/s^2
+
+Input sample @9929014500 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.03, 0.04, -0.08) rad/s
+  Accelerometer: (0.42, 7.76, -5.89) m/s^2
+
+Input sample @10182999400 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.00, -0.05, 0.06) rad/s
+  Accelerometer: (0.38, 7.83, -5.88) m/s^2
+
+Input sample @10437981400 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.02 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.02, 0.04, -0.12) rad/s
+  Accelerometer: (0.47, 7.74, -5.92) m/s^2
+
+Input sample @10690849100 ns
+  Buttons down: RightPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.04, -0.11, 0.23) rad/s
+  Accelerometer: (0.59, 8.53, -5.56) m/s^2
+
+Input sample @10944942900 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.01 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.04, -0.01, 0.02) rad/s
-  Accelerometer: (0.14, 7.51, -6.32) m/s^2
+  Gyro: (-0.31, 0.14, -0.05) rad/s
+  Accelerometer: (0.47, 8.37, -5.19) m/s^2
 
-Input sample @3320250500 ns
+Input sample @11200177400 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
     LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.08, 0.01, -0.03) rad/s
-  Accelerometer: (0.11, 7.52, -6.38) m/s^2
+  Gyro: (-0.96, -0.01, 0.14) rad/s
+  Accelerometer: (0.71, 9.80, -3.03) m/s^2
 
-Input sample @3574726200 ns
+Input sample @11455822800 ns
   Buttons down: none
   Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
     LeftStickTouch=up RightStickTouch=up
-    LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=-0.00 LeftY=-0.03 RightX=0.02 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
   Touchpad 0: no touch
   Touchpad 1: no touch
-  Gyro: (-0.09, 0.00, 0.00) rad/s
-  Accelerometer: (0.19, 7.78, -6.02) m/s^2
+  Gyro: (-1.82, 0.07, -0.72) rad/s
+  Accelerometer: (-1.63, 9.48, -2.25) m/s^2
 
-Input sample @3828417000 ns
+Input sample @11712956300 ns
   Buttons down: none
-  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
-    LeftStickTouch=up RightStickTouch=up
-    LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
-  Touchpad 0: no touch
-  Touchpad 1: no touch
-  Gyro: (-0.06, 0.00, 0.00) rad/s
-  Accelerometer: (0.15, 7.75, -5.96) m/s^2
-
-Input sample @4082745600 ns
-  Buttons down: none
-  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
-    LeftStickTouch=up RightStickTouch=up
-    LeftGripTouch=up RightGripTouch=down
-  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.02 RightY=-0.05 LeftTrigger=0.00 RightTrigger=0.00
-  Touchpad 0: no touch
-  Touchpad 1: no touch
