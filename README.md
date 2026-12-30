@@ -2,7 +2,7 @@
 
 A VISE native mod project for Steam Controller 2026 input on GTA VI.
 
-**Status:** native configuration foundation implemented. The repository contains a minimal VISE plugin lifecycle, a typed schema v2 configuration model, native JSON validation/serialization, and schema v1 migration. SDL3/HID device discovery, Steam Controller decoding, game-input injection, and the in-game settings UI are not implemented yet.
+**Status:** the configuration foundation is implemented on `main`. The `feature/sdl3-input-backend` branch adds an SDL 3.4.22 backend, a standalone device/input probe and input conversion unit tests. Physical Steam Controller validation is still pending. Game-input injection, camera integration and the in-game settings UI are not implemented.
 
 ## Goals
 
@@ -18,7 +18,7 @@ A VISE native mod project for Steam Controller 2026 input on GTA VI.
 Steam Controller 2026
         |
         v
-Input backend (SDL3 / HIDAPI — to be implemented and verified)
+Input backend (SDL3 3.4.22 — implemented on feature branch; hardware validation pending)
         |
         v
 native controller state + mapping
@@ -30,15 +30,16 @@ VISE plugin / game-input adapter
 Luau settings UI <-> JSON configuration
 ```
 
-The backend is intentionally not selected or linked yet. Do not assume that VISE exposes its internal SDL3 instance to third-party plugins. Confirm the supported input path before adding SDL3 calls or hooking functions.
+The current backend is a separate SDL3 instance. It does not assume that VISE exposes its internal SDL instance. It reads physical input only; it does not call GTA VI natives, inject game controls or install hooks. See `docs/SDL3_INPUT_POC.md` for the current boundaries and hardware acceptance matrix.
 
 ## Repository layout
 
-- `native/` — VISE C++20 plugin and controller mapping core.
+- `native/` — VISE C++20 plugin, backend-independent controller state and SDL3 backend.
 - `luau/` — planned VISE settings UI.
 - `config/` — default profile and configuration schema.
 - `docs/` — implementation notes and verification checklist.
-- `tests/` — native C++ test runner, config unit tests and planned test-layer structure.
+- `tools/` — standalone SDL3 controller diagnostic probe.
+- `tests/` — native C++ test runner, configuration tests and input conversion tests.
 - `THIRD_PARTY_NOTICES.md` — third-party dependency licenses.
 
 ## Requirements
@@ -46,16 +47,28 @@ The backend is intentionally not selected or linked yet. Do not assume that VISE
 - Windows x64.
 - Visual Studio 2022 with the C++ workload.
 - CMake 3.24 or newer.
-- VISE Developer SDK matching the installed VISE runtime.
+- SDL 3.4.22 (CMake fetches the pinned static source build by default).
+- VISE Developer SDK matching the installed VISE runtime (only when building the `.asi` plugin).
 
 ## Build
 
-Set `VISE_SDK_INCLUDE_DIR` to the SDK `include` directory. It must contain `vise.h`.
+Build the plugin and standalone input probe:
 
 ```powershell
-cmake -S . -B build -A x64 -DVISE_SDK_INCLUDE_DIR="C:/path/to/VISE-SDK/include"
-cmake --build build --config Release
+cmake -S . -B build -A x64 -DVISE_SDK_INCLUDE_DIR="C:/path/to/VISE-SDK/include" -DSCVI_BUILD_INPUT_PROBE=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
 ```
+
+To build the SDL3 probe and tests without the VISE SDK or `.asi` plugin:
+
+```powershell
+cmake -S . -B build -A x64 -DSCVI_BUILD_PLUGIN=OFF -DSCVI_BUILD_TESTS=ON -DSCVI_BUILD_INPUT_PROBE=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
+```
+
+See [SDL3 Input POC](docs/SDL3_INPUT_POC.md) for probe commands and the hardware matrix.
 
 The build uses the pinned nlohmann/json 3.12.0 dependency. CMake downloads the verified release archive when that exact package is not installed. Set `-DSCVI_FETCH_DEPENDENCIES=OFF` to require an installed package for offline builds.
 
@@ -70,6 +83,7 @@ See [docs/README.md](docs/README.md) for the full implementation guide. The docu
 - [Implementation guide](docs/IMPLEMENTATION_GUIDE.md) — architecture, dependencies, stages and lifecycle.
 - [Native implementation](docs/NATIVE_IMPLEMENTATION.md) — C++ modules, worker lifecycle, Event Bus bridge and CMake integration.
 - [SDL3 input backend](docs/INPUT_BACKEND.md) — device discovery, touchpads, paddles, sensors and haptics.
+- [SDL3 Input POC](docs/SDL3_INPUT_POC.md) — build/run the probe and record hardware validation.
 - [Mapper algorithms](docs/MAPPER_AND_ALGORITHMS.md) — normalized state, deadzones, D-pad sectors, gyro and paddle state machine.
 - [Game input and camera hook](docs/GAME_INPUT_AND_CAMERA_HOOK.md) — VISE hooks, build checks, VODKA conflicts and output-path limitations.
 - [Luau UI and profiles](docs/UI_AND_PROFILES.md) — UI Kit, Event Bus, storage, schema v2 and four paddle bindings.
@@ -80,7 +94,7 @@ The documents distinguish implemented scaffold code from planned work and experi
 
 ## GitHub Actions
 
-The Windows CI workflow builds the Windows x64 plugin, runs the native tests, and uploads the package as the `SteamControllerVI-windows-x64` artifact. A separate Ubuntu/Clang job runs the portable native test suite with AddressSanitizer and UndefinedBehaviorSanitizer. The package contains `SteamControllerVI.asi`, the default configuration, the JSON schema, and the required notices. Artifacts are retained for 14 days.
+The Windows CI workflow builds the Windows x64 plugin and standalone SDL3 probe, runs the native tests, and uploads separate plugin and probe artifacts. A separate Ubuntu/Clang job runs the portable native tests with AddressSanitizer and UndefinedBehaviorSanitizer. The probe artifact is for physical input diagnostics; CI does not claim that a Steam Controller was attached or tested. Artifacts are retained for 14 days.
 
 To download a build, open **Actions**, select **CI and Windows x64 artifact**, open a successful run, and download the artifact from the Artifacts section.
 
@@ -92,7 +106,7 @@ The **Cleanup GitHub Actions runs** workflow is manual. Select one mode:
 
 The workflow starts in dry-run mode. Review its run summary first. To delete runs, set `dry_run` to `false` and enter `DELETE` in the confirmation field. The cleanup excludes the current cleanup run and all queued or running workflows. Deleting a workflow run also removes its logs and artifacts. It does not delete Actions caches.
 
-The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Only configuration tests are implemented today; backend, mapper, VISE, game and hardware test groups are planned and documented there.
+The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Implemented tests cover configuration and pure input-value conversion. Physical SDL device, VISE runtime, game output and hardware integration still require their respective environments.
 
 ## Current implementation
 
@@ -102,15 +116,16 @@ The shared test harness and current coverage are documented in [tests/README.md]
 - [x] Configuration defaults and schema v2.
 - [x] Native JSON validation, serialization and schema v1 migration.
 - [x] Controller configuration types, strict validation, serialization, migration and unit tests.
-- [ ] SDL3/HID backend.
-- [ ] Steam Controller 2026 device identification and capability probing.
+- [x] SDL 3.4.22 backend library and standalone input probe (feature branch).
+- [x] SDL device enumeration, open/close, capability probing and input sampling (feature branch).
+- [ ] Physical Steam Controller validation over USB-C, Puck 2.4 GHz and Bluetooth.
 - [ ] Gyro and touchpad calibration.
 - [ ] VISE Luau settings UI and persistence bridge.
 - [ ] Game input adapter and end-to-end testing.
 
 ## Safety and compatibility
 
-Do not hard-code device IDs or claim support for a connection mode until it has been tested on the actual controller and backend. Keep the hardware backend behind an interface so SDL3, HIDAPI, or a future VISE input API can be evaluated independently.
+Do not hard-code device IDs or claim support for a connection mode until it has been tested on the actual controller. SDL capabilities are runtime observations, not proof that every field is correct. The backend remains behind an SDL-independent state model so a later verified transport can be evaluated independently.
 
 ## License
 
