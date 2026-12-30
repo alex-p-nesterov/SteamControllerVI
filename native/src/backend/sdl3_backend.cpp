@@ -187,6 +187,9 @@ std::vector<DeviceInfo> Sdl3Backend::enumerate_devices(std::string* error) const
         DeviceInfo info{};
         info.instance_id = static_cast<std::uint32_t>(id);
         info.name = copy_c_string(SDL_GetGamepadNameForID(id));
+        char guid[33]{};
+        SDL_GUIDToString(SDL_GetJoystickGUIDForID(id), guid, static_cast<int>(sizeof(guid)));
+        info.guid = guid;
         info.path = copy_c_string(SDL_GetGamepadPathForID(id));
         info.vendor_id = SDL_GetGamepadVendorForID(id);
         info.product_id = SDL_GetGamepadProductForID(id);
@@ -231,6 +234,10 @@ bool Sdl3Backend::open_device(std::uint32_t instance_id, std::string& error)
     impl_->gamepad = gamepad;
     impl_->device.instance_id = instance_id;
     impl_->device.name = copy_c_string(SDL_GetGamepadName(gamepad));
+    char guid[33]{};
+    SDL_GUIDToString(SDL_GetJoystickGUIDForID(id), guid, static_cast<int>(sizeof(guid)));
+    impl_->device.guid = guid;
+    impl_->device.serial = copy_c_string(SDL_GetGamepadSerial(gamepad));
     impl_->device.path = copy_c_string(SDL_GetGamepadPath(gamepad));
     impl_->device.type = copy_c_string(SDL_GetGamepadStringForType(SDL_GetGamepadType(gamepad)));
     impl_->device.vendor_id = SDL_GetGamepadVendor(gamepad);
