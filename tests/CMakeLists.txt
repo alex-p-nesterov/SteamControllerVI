@@ -3,14 +3,16 @@ cmake_minimum_required(VERSION 3.24)
 set(SCVI_TEST_SOURCES
     test_main.cpp
     unit/config/controller_config_tests.cpp
+    unit/backend/input_values_tests.cpp
     ../native/src/controller_config.cpp
+    ../native/src/backend/input_values.cpp
 )
 
-add_executable(scvi_tests ${SCVI_TEST_SOURCES})
+add_executable(scvi_tests \${SCVI_TEST_SOURCES})
 
 target_include_directories(scvi_tests PRIVATE
     ../native/include
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    \${CMAKE_CURRENT_SOURCE_DIR}
 )
 
 target_link_libraries(scvi_tests PRIVATE
@@ -43,6 +45,6 @@ endif()
 add_test(NAME scvi_unit_tests COMMAND scvi_tests)
 
 set_tests_properties(scvi_unit_tests PROPERTIES
-    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-    LABELS "unit;native;config"
+    WORKING_DIRECTORY "\${PROJECT_SOURCE_DIR}"
+    LABELS "unit;native;config;input"
 )
