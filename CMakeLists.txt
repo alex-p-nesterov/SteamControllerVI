@@ -30,12 +30,12 @@ if(SCVI_BUILD_PLUGIN OR SCVI_BUILD_TESTS)
 endif()
 
 if(SCVI_BUILD_PLUGIN OR SCVI_BUILD_INPUT_PROBE)
-    find_package(SDL3 \${SCVI_SDL_VERSION} EXACT CONFIG QUIET COMPONENTS SDL3-static)
+    find_package(SDL3 ${SCVI_SDL_VERSION} EXACT CONFIG QUIET COMPONENTS SDL3-static)
 
     if(NOT TARGET SDL3::SDL3-static)
         if(NOT SCVI_FETCH_DEPENDENCIES)
             message(FATAL_ERROR
-                "SDL3 \${SCVI_SDL_VERSION} static is required. Install the matching CMake package or enable SCVI_FETCH_DEPENDENCIES.")
+                "SDL3 ${SCVI_SDL_VERSION} static is required. Install the matching CMake package or enable SCVI_FETCH_DEPENDENCIES.")
         endif()
 
         include(FetchContent)
@@ -59,7 +59,7 @@ if(SCVI_BUILD_PLUGIN OR SCVI_BUILD_INPUT_PROBE)
         message(FATAL_ERROR "SDL3 was found, but the SDL3::SDL3-static target is unavailable.")
     endif()
 
-    if(SCVI_BUILD_PLUGIN AND NOT EXISTS "\${VISE_SDK_INCLUDE_DIR}/vise.h")
+    if(SCVI_BUILD_PLUGIN AND NOT EXISTS "${VISE_SDK_INCLUDE_DIR}/vise.h")
         message(FATAL_ERROR
             "VISE SDK header not found. Configure with -DVISE_SDK_INCLUDE_DIR=<sdk>/include")
     endif()
