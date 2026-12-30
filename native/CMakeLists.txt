@@ -4,7 +4,7 @@ add_library(scvi_input_backend STATIC
 )
 
 target_include_directories(scvi_input_backend PUBLIC
-    "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+    "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
 target_link_libraries(scvi_input_backend PUBLIC
@@ -30,8 +30,8 @@ if(SCVI_BUILD_PLUGIN)
     )
 
     target_include_directories(SteamControllerVI PRIVATE
-        "\${VISE_SDK_INCLUDE_DIR}"
-        "\${CMAKE_CURRENT_SOURCE_DIR}/include"
+        "${VISE_SDK_INCLUDE_DIR}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/include"
     )
 
     target_link_libraries(SteamControllerVI PRIVATE
