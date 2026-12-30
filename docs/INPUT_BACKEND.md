@@ -542,7 +542,6 @@ true означает, что функция реально доступна у 
 - [SDL_SetGamepadEventsEnabled](https://wiki.libsdl.org/SDL3/SDL_SetGamepadEventsEnabled)
 - [SDL_PollEvent](https://wiki.libsdl.org/SDL3/SDL_PollEvent)
 - [SDL_GamepadButtonEvent](https://wiki.libsdl.org/SDL3/SDL_GamepadButtonEvent)
-- [SDL_SetGamepadEventsEnabled](https://wiki.libsdl.org/SDL3/SDL_SetGamepadEventsEnabled)
 - [Steam Controller specifications](https://store.steampowered.com/hardware/steamcontroller)
 - [Steam Controller (2026) SDL support issue](https://github.com/libsdl-org/SDL/issues/15471)
 - [Linux HID Steam driver](https://github.com/torvalds/linux/blob/master/drivers/hid/hid-steam.c)

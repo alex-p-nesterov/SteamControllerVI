@@ -119,7 +119,7 @@ Repeat at least 10 unplug/reconnect cycles for each connection mode before marki
 
 SDL 3.4.10 added support for the new Steam Controller generation, but the upstream Windows tracking discussion documents differences related to Steam Client state, input ownership and individual fields. Therefore the probe must be run with Steam both open and closed. A successful SDL enumeration is not proof that all physical controls or sensors work in every transport mode.
 
-The backend defaults to disabled SDL Gamepad event delivery and calls \`SDL_UpdateGamepads()\` for worker-friendly polling. The standalone probe can opt into \`--event-log\`: it enables gamepad events and drains SDL\`s event queue on the main thread. In this mode, SDL\`s event loop updates gamepad state and emits button transition events. The backend restores the previous gamepad-event enabled state when it shuts down.
+The backend defaults to disabled SDL Gamepad event delivery and calls \`SDL_UpdateGamepads()\` for worker-friendly polling. The standalone probe can opt into \`--event-log\`: it enables gamepad events and drains the SDL event queue on the main thread. In this mode, the SDL event loop updates gamepad state and emits button transition events. The backend restores the previous gamepad-event enabled state when it shuts down.
 
 References:
 
