@@ -147,7 +147,7 @@ Discovery flow:
 9. При закрытии устройства сбросить всё состояние, связанное с ним.
 
 Рекомендации:
-- записывать SDL_GetGamepadName(), GUID, VID/PID и instance ID;
+- записывать SDL_GetGamepadName(), GUID, optional serial, path, VID/PID, product/firmware version и instance ID;
 - не выбирать устройство только по строке имени;
 - VID/PID использовать как дополнительный фильтр, а не единственный критерий;
 - при нескольких контроллерах сначала использовать сохранённую identity, затем явный выбор пользователя;
@@ -411,7 +411,7 @@ SDL issue #15471 отслеживает поддержку Steam Controller (202
 - Bluetooth, Steam client запущен;
 - GTA VI запущена через обычный workflow VODKA Launcher.
 
-Для каждого теста записывать capabilities и состояние устройства. Если Steam Input или другой процесс меняет input path, обнаружить потерю advanced capabilities и вывести статус. Не открывать второй raw path, пока не изучено ownership устройства.
+Для каждого теста записывать capabilities, GUID/serial/path и состояние устройства. GUID не гарантирует различение двух одинаковых контроллеров; serial/path следует проверять отдельно. Если Steam Input или другой процесс меняет input path, обнаружить потерю advanced capabilities и вывести статус. Не открывать второй raw path, пока не изучено ownership устройства.
 
 ## 13. Worker loop и thread safety
 
@@ -479,7 +479,8 @@ true означает, что функция реально доступна у 
 - [x] Enumeration, open/close и runtime capability probe реализованы.
 - [x] Buttons, sticks, triggers, touchpads, pressure and available sensors are sampled.
 - [x] Disconnect clears the sample and closes the opened handle.
-- [ ] SDL version is shown in probe output and captured in runtime status.
+- [x] Probe prints compile-time and linked SDL versions.
+- [ ] Runtime status is published through the VISE bridge.
 - [ ] Устройство найдено по USB.
 - [ ] Устройство найдено через Puck.
 - [ ] Устройство найдено по Bluetooth.
