@@ -1,6 +1,7 @@
 #include "backend/sdl3_backend.hpp"
 
 #include "backend/input_values.hpp"
+#include "backend/steam_controller_mapping.hpp"
 
 #include <SDL3/SDL.h>
 
@@ -86,6 +87,7 @@ struct Sdl3Backend::Impl {
     SDL_Gamepad* gamepad{nullptr};
     DeviceInfo device{};
     BackendCapabilities capabilities{};
+    std::array<bool, kButtonCount> mapped_buttons{};
 
     void reset_open_device() noexcept
     {
@@ -95,6 +97,7 @@ struct Sdl3Backend::Impl {
         }
         device = {};
         capabilities = {};
+        mapped_buttons.fill(false);
     }
 };
 
@@ -193,6 +196,7 @@ std::vector<DeviceInfo> Sdl3Backend::enumerate_devices(std::string* error) const
         info.path = copy_c_string(SDL_GetGamepadPathForID(id));
         info.vendor_id = SDL_GetGamepadVendorForID(id);
         info.product_id = SDL_GetGamepadProductForID(id);
+        info.family = identify_device_family(info.vendor_id, info.product_id);
         info.product_version = SDL_GetGamepadProductVersionForID(id);
         info.type = copy_c_string(SDL_GetGamepadStringForType(SDL_GetGamepadTypeForID(id)));
 
@@ -242,13 +246,41 @@ bool Sdl3Backend::open_device(std::uint32_t instance_id, std::string& error)
     impl_->device.type = copy_c_string(SDL_GetGamepadStringForType(SDL_GetGamepadType(gamepad)));
     impl_->device.vendor_id = SDL_GetGamepadVendor(gamepad);
     impl_->device.product_id = SDL_GetGamepadProduct(gamepad);
+    impl_->device.family = identify_device_family(
+        impl_->device.vendor_id, impl_->device.product_id);
     impl_->device.product_version = SDL_GetGamepadProductVersion(gamepad);
     impl_->device.firmware_version = SDL_GetGamepadFirmwareVersion(gamepad);
 
     for (const ButtonBinding& binding : kButtonBindings) {
         const std::size_t index = static_cast<std::size_t>(binding.target);
-        impl_->capabilities.buttons[index] =
+        impl_->mapped_buttons[index] =
             SDL_GamepadHasButton(gamepad, binding.source);
+        impl_->capabilities.buttons[index] = impl_->mapped_buttons[index];
+    }
+
+    if (impl_->device.family == DeviceFamily::SteamTriton) {
+        auto& steam = impl_->capabilities.steam_controller;
+        steam.recognized = true;
+        const auto mapped = [this](Button button) {
+            return impl_->mapped_buttons[static_cast<std::size_t>(button)];
+        };
+        steam.qam = mapped(Button::Misc1);
+        steam.left_touchpad_click = mapped(Button::Touchpad);
+        steam.right_touchpad_click = mapped(Button::Misc2);
+        steam.left_stick_touch = mapped(Button::Misc3);
+        steam.right_stick_touch = mapped(Button::Misc4);
+        steam.left_grip_touch = mapped(Button::Misc5);
+        steam.right_grip_touch = mapped(Button::Misc6);
+
+        // These SDL mapping entries are semantic Steam Triton controls, not
+        // generic game buttons. Expose them only through steam_controller.
+        impl_->capabilities.buttons[static_cast<std::size_t>(Button::Misc1)] = false;
+        impl_->capabilities.buttons[static_cast<std::size_t>(Button::Touchpad)] = false;
+        impl_->capabilities.buttons[static_cast<std::size_t>(Button::Misc2)] = false;
+        impl_->capabilities.buttons[static_cast<std::size_t>(Button::Misc3)] = false;
+        impl_->capabilities.buttons[static_cast<std::size_t>(Button::Misc4)] = false;
+        impl_->capabilities.buttons[static_cast<std::size_t>(Button::Misc5)] = false;
+        impl_->capabilities.buttons[static_cast<std::size_t>(Button::Misc6)] = false;
     }
 
     for (const AxisBinding& binding : kAxisBindings) {
@@ -330,11 +362,16 @@ bool Sdl3Backend::update(ControllerSample& output, std::string& error)
     for (const ButtonBinding& binding : kButtonBindings) {
         const std::size_t index = static_cast<std::size_t>(binding.target);
         ButtonSample& value = sample.buttons[index];
-        value.supported = impl_->capabilities.buttons[index];
+        value.supported = impl_->mapped_buttons[index];
         if (value.supported) {
             value.pressed = SDL_GetGamepadButton(impl_->gamepad, binding.source);
         }
     }
+
+    sample.steam_controller = decode_steam_controller_inputs(
+        impl_->device.family, sample.buttons);
+    suppress_steam_controller_button_aliases(
+        impl_->device.family, sample.buttons);
 
     for (const AxisBinding& binding : kAxisBindings) {
         const std::size_t index = static_cast<std::size_t>(binding.target);
