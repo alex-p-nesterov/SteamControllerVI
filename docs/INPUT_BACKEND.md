@@ -26,7 +26,7 @@ Backend читает физический контроллер и выдаёт S
 | Trackpads | Два квадратных trackpad 34.5 mm, haptic feedback, pressure-sensitive click | Проверить количество, finger count, координаты и pressure |
 | Rear grip buttons | Четыре assignable grip buttons | Проверить четыре SDL paddle buttons независимо |
 | Gyro | 6-axis IMU | Проверить gyro sensor и оси |
-| Grip Sense | Две capacitive зоны на задних рукоятях | Не обещать поддержку SDL 3.4.x |
+| Grip Sense | Две capacitive зоны на задних рукоятях | Для Steam Triton читать цифровые состояния из SDL MISC5/MISC6; raw capacitance не доступна |
 | Haptics | Четыре мотора: два LRA в trackpads и два LRA в grips | Разделить generic rumble и per-motor HD haptics |
 | Wireless | 2.4 GHz Steam Controller Puck | Тестировать отдельно |
 | Wired | USB-C | Тестировать отдельно |
@@ -42,7 +42,7 @@ Valve указывает для Puck wireless режимов приблизит�
 - SDL 3.4.22 — выбранная и закреплённая в CMake стабильная версия baseline на 2026-12-30.
 - CMake закрепляет исходный архив SDL 3.4.22 по SHA-256 и собирает static target. Не обновлять SDL без отдельного аппаратного regression test.
 
-SDL 3.4.x не содержит публичный CapSense API. SDL помечает CapSense типы и функции как доступные начиная с SDL 3.6.0.
+SDL 3.4.x не содержит публичный typed CapSense API; SDL помечает CapSense типы и функции как доступные начиная с SDL 3.6.0. При этом драйвер Steam Triton в SDL 3.4.22 публикует цифровые состояния касания стиков и Grip Sense как mapped Gamepad buttons MISC3–MISC6. Feature branch декодирует эти состояния в отдельные типизированные поля только для распознанного Steam Triton. Значения capacitance/pressure через эти поля не доступны.
 
 Ссылки:
 - [SDL releases](https://github.com/libsdl-org/SDL/releases)
@@ -64,7 +64,7 @@ SDL 3.4.x не содержит публичный CapSense API. SDL помеч�
 | Accelerometer | Да, если backend экспонирует sensor | Backend запрашивает включение; единицы m/s², включая gravity |
 | Standard rumble | Да, если устройство поддерживает | Low/high frequency rumble; не HD haptics |
 | Per-trackpad HD haptics | Нет общей гарантии | Нужен отдельный проверенный transport |
-| Grip / stick CapSense | Нет публичного API в SDL 3.4.x | CapSense API доступен с SDL 3.6.0 |
+| Grip / stick touch | Цифровые mapped states для Steam Triton | MISC3/4 = касание стиков; MISC5/6 = Grip Sense. Generic CapSense API отсутствует до SDL 3.6.0 |
 | Отдельный цифровой pressure-click bit | Не гарантирован общим layout | Не выводить из аналогового trigger без проверенного порога |
 
 Наличие API в заголовке не гарантирует, что драйвер Windows или режим соединения предоставляет это поле. Capability определяется во время работы.
@@ -180,7 +180,9 @@ const bool right_lower =
 - right_upper;
 - right_lower.
 
-SDL_GAMEPAD_BUTTON_MISC1 — generic additional button. В комментарии SDL среди примеров упоминается Steam Controller QAM button. Не считать, что все прочие специальные кнопки автоматически имеют известное соответствие. Проверить каждую физическую кнопку тестом.
+Для Steam Triton feature branch использует проверенную таблицу SDL 3.4.22 mapping: MISC1 = QAM, TOUCHPAD = левый клик тачпада, MISC2 = правый клик тачпада, MISC3/MISC4 = касания левого/правого стика, MISC5/MISC6 = Grip Sense левой/правой рукоятки. Эти семь сигналов публикуются в typed SteamControllerSample и не дублируются в generic button array. Для других устройств Misc остаются обычными mapped buttons.
+
+Семейство распознаётся по VID 0x28DE и product IDs 0x1302, 0x1303, 0x1304, 0x1305, соответствующим Steam Triton wired/BLE и receiver interfaces в SDL 3.4.22. Проверка имени устройства не используется.
 
 ## 8. Touchpad API
 
@@ -386,17 +388,26 @@ SDL_RumbleGamepadTriggers() описан как trigger rumble, currently suppor
 
 SDL_SendGamepadEffect() может отправлять controller-specific effect bytes, но нужен проверенный payload устройства. Не отправлять guessed payload и не переносить неизвестные HID bytes в production. Создать отдельный HapticsBackend, проверять device/firmware, ограничивать частоту и отключать backend после ошибки output.
 
-## 11. CapSense limitation
+## 11. CapSense и цифровые touch states
 
-SDL документирует SDL_GamepadCapSenseType, SDL_GamepadHasCapSense() и SDL_GetGamepadCapSense() как API, доступные начиная с SDL 3.6.0.
+SDL документирует SDL_GamepadCapSenseType, SDL_GamepadHasCapSense() и SDL_GetGamepadCapSense() как API, доступные начиная с SDL 3.6.0. В SDL 3.4.22 этих публичных функций нет.
 
-SDL 3.4.22 не предоставляет этот публичный API. Поэтому:
+Но отсутствие typed CapSense API не означает отсутствие всех соответствующих сигналов. SDL 3.4.22 HIDAPI driver для Steam Triton преобразует четыре capacitive state bits в mapped Gamepad buttons:
+- MISC3 — левый thumbstick touch;
+- MISC4 — правый thumbstick touch;
+- MISC5 — левый Grip Sense;
+- MISC6 — правый Grip Sense.
+
+Feature branch распознаёт Steam Triton по VID/PID, переносит эти значения в отдельные поля ControllerSample::steam_controller и убирает исходные Misc aliases из generic button array. Для остальных устройств такая перекодировка не выполняется.
+
+Ограничения:
+- поля являются цифровыми состояниями touch, а не analog capacitance readings;
 - не включать SDL_GAMEPAD_CAPSENSE_* в сборку на SDL 3.4.22;
-- не заявлять Grip Sense или thumbstick touch через baseline SDL;
-- держать capsense_available=false, пока optional backend не предоставит и не проверит функцию;
-- если проект обновится до SDL 3.6.0, добавить compile-time guards и новый hardware test suite.
+- runtime capability каждого сигнала проверять через mapped button support;
+- не считать Grip Sense rear paddle: rear paddles остаются четырьмя независимыми кнопками;
+- переход на SDL 3.6.0 потребует отдельного comparison и hardware regression tests.
 
-Grip Sense — не rear paddle. Paddle является цифровой кнопкой, Grip Sense — capacitive sensing.
+Ссылки на реализацию: [SDL 3.4.22 Steam Triton driver](https://github.com/libsdl-org/SDL/blob/release-3.4.22/src/joystick/hidapi/SDL_hidapi_steam_triton.c) и [SDL 3.4.22 gamepad mapping](https://github.com/libsdl-org/SDL/blob/release-3.4.22/src/joystick/SDL_gamepad.c).
 
 ## 12. Steam Client и режим подключения
 
