@@ -78,44 +78,11 @@ void set_error(std::string& destination, const char* prefix)
     }
 }
 
-bool read_sensor(
-    SDL_Gamepad* gamepad,
-    SDL_SensorType type,
-    SensorSample& output) noexcept
-{
-    output = {};
-    if (!SDL_GamepadHasSensor(gamepad, type)) {
-        return false;
-    }
-
-    output.available = true;
-    output.enabled = SDL_GamepadSensorEnabled(gamepad, type);
-    output.sample_rate_hz = SDL_GetGamepadSensorDataRate(gamepad, type);
-    if (!output.enabled) {
-        return true;
-    }
-
-    std::array<float, 3> values{};
-    if (!SDL_GetGamepadSensorData(gamepad, type, values.data(),
-                                  static_cast<int>(values.size()))) {
-        return true;
-    }
-
-    const bool finite =
-        std::isfinite(values[0]) &&
-        std::isfinite(values[1]) &&
-        std::isfinite(values[2]);
-    if (finite) {
-        output.values = values;
-        output.valid = true;
-    }
-    return true;
-}
-
 } // namespace
 
 struct Sdl3Backend::Impl {
     bool initialized{false};
+    bool gamepad_events_were_enabled{true};
     SDL_Gamepad* gamepad{nullptr};
     DeviceInfo device{};
     BackendCapabilities capabilities{};
@@ -153,6 +120,8 @@ bool Sdl3Backend::initialize(std::string& error)
         return false;
     }
 
+    impl_->gamepad_events_were_enabled = SDL_GamepadEventsEnabled();
+    SDL_SetGamepadEventsEnabled(false);
     impl_->initialized = true;
     return true;
 }
@@ -165,6 +134,7 @@ void Sdl3Backend::shutdown() noexcept
 
     impl_->reset_open_device();
     if (impl_->initialized) {
+        SDL_SetGamepadEventsEnabled(impl_->gamepad_events_were_enabled);
         SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
         impl_->initialized = false;
     }
@@ -193,6 +163,10 @@ std::vector<DeviceInfo> Sdl3Backend::enumerate_devices(std::string* error) const
         }
         return devices;
     }
+
+    // SDL events are disabled for this backend, so refresh device state
+    // explicitly before querying the current gamepad list.
+    SDL_UpdateGamepads();
 
     int count = 0;
     SDL_JoystickID* ids = SDL_GetGamepads(&count);
