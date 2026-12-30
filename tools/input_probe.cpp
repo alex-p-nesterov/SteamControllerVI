@@ -1,0 +1,338 @@
+#include "backend/controller_state.hpp"
+#include "backend/sdl3_backend.hpp"
+
+#include <array>
+#include <charconv>
+#include <chrono>
+#include <csignal>
+#include <cstddef>
+#include <cstdint>
+#include <iomanip>
+#include <iostream>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <thread>
+#include <vector>
+
+namespace {
+
+volatile std::sig_atomic_t g_running = 1;
+
+void handle_signal(int)
+{
+    g_running = 0;
+}
+
+struct Options {
+    bool list_only{false};
+    std::optional<std::size_t> device_index;
+    std::uint32_t duration_seconds{0};
+};
+
+void print_usage()
+{
+    std::cout
+        << "SteamControllerVI SDL3 input probe\n\n"
+        << "Usage:\n"
+        << "  scvi_input_probe --list\n"
+        << "  scvi_input_probe [--device-index N] [--duration-seconds N]\n\n"
+        << "Without --duration-seconds, polling continues until Ctrl+C.\n";
+}
+
+bool parse_unsigned(std::string_view text, std::uint32_t& value)
+{
+    if (text.empty()) {
+        return false;
+    }
+
+    std::uint32_t parsed = 0;
+    const auto result = std::from_chars(text.data(), text.data() + text.size(), parsed);
+    if (result.ec != std::errc{} || result.ptr != text.data() + text.size()) {
+        return false;
+    }
+
+    value = parsed;
+    return true;
+}
+
+bool parse_options(int argc, char** argv, Options& options)
+{
+    for (int index = 1; index < argc; ++index) {
+        const std::string_view argument(argv[index]);
+
+        if (argument == "--help" || argument == "-h") {
+            print_usage();
+            return false;
+        }
+        if (argument == "--list") {
+            options.list_only = true;
+            continue;
+        }
+        if (argument == "--device-index" || argument == "--duration-seconds") {
+            if (index + 1 >= argc) {
+                std::cerr << "Missing value for " << argument << ".\n";
+                return false;
+            }
+
+            std::uint32_t value = 0;
+            if (!parse_unsigned(argv[++index], value)) {
+                std::cerr << "Invalid non-negative integer for " << argument << ".\n";
+                return false;
+            }
+
+            if (argument == "--device-index") {
+                options.device_index = static_cast<std::size_t>(value);
+            } else {
+                options.duration_seconds = value;
+            }
+            continue;
+        }
+
+        std::cerr << "Unknown argument: " << argument << '\n';
+        return false;
+    }
+
+    return true;
+}
+
+constexpr std::array<std::string_view, scvi::input::kButtonCount> kButtonNames{{
+    "A", "B", "X", "Y", "Back", "Guide", "Start", "L3", "R3",
+    "LB", "RB", "DPadUp", "DPadDown", "DPadLeft", "DPadRight", "Misc1",
+    "LeftPaddleUpper", "LeftPaddleLower", "RightPaddleUpper", "RightPaddleLower",
+    "TouchpadClick", "Misc2", "Misc3", "Misc4", "Misc5", "Misc6"
+}};
+
+constexpr std::array<std::string_view, scvi::input::kAxisCount> kAxisNames{{
+    "LeftX", "LeftY", "RightX", "RightY", "LeftTrigger", "RightTrigger"
+}};
+
+void print_devices(const std::vector<scvi::input::DeviceInfo>& devices)
+{
+    if (devices.empty()) {
+        std::cout << "No SDL gamepads detected.\n";
+        return;
+    }
+
+    std::cout << "Detected " << devices.size() << " SDL gamepad(s):\n";
+    for (std::size_t index = 0; index < devices.size(); ++index) {
+        const auto& device = devices[index];
+        std::cout << "  [" << index << "] "
+                  << (device.name.empty() ? "(unnamed device)" : device.name)
+                  << " | instance=" << device.instance_id
+                  << " | VID:PID=" << std::hex << std::setfill('0')
+                  << std::setw(4) << device.vendor_id << ':'
+                  << std::setw(4) << device.product_id << std::dec
+                  << " | type=" << (device.type.empty() ? "unknown" : device.type)
+                  << '\n';
+        if (!device.path.empty()) {
+            std::cout << "      path: " << device.path << '\n';
+        }
+        if (!device.mapping.empty()) {
+            std::cout << "      mapping: " << device.mapping << '\n';
+        }
+    }
+}
+
+void print_capabilities(
+    const scvi::input::BackendCapabilities& capabilities,
+    const scvi::input::DeviceInfo& device)
+{
+    std::cout << "\nOpened device: " << device.name << '\n'
+              << "Identity: " << device.vendor_id << ':' << device.product_id
+              << " | product version=" << device.product_version
+              << " | firmware version=" << device.firmware_version << '\n'
+              << "Axes:";
+    for (std::size_t index = 0; index < capabilities.axes.size(); ++index) {
+        if (capabilities.axes[index]) {
+            std::cout << ' ' << kAxisNames[index];
+        }
+    }
+
+    std::cout << "\nButtons:";
+    for (std::size_t index = 0; index < capabilities.buttons.size(); ++index) {
+        if (capabilities.buttons[index]) {
+            std::cout << ' ' << kButtonNames[index];
+        }
+    }
+
+    std::cout << "\nTouchpads: " << capabilities.touchpad_count;
+    for (std::size_t index = 0; index < capabilities.touchpad_count; ++index) {
+        std::cout << " [pad " << index << ": "
+                  << static_cast<unsigned>(capabilities.touchpad_finger_slots[index])
+                  << " finger slot(s)]";
+    }
+
+    std::cout << "\nGyroscope: " << (capabilities.gyro.present ? "present" : "unavailable")
+              << (capabilities.gyro.enabled ? ", enabled" : ", disabled")
+              << " | sample rate=" << capabilities.gyro.sample_rate_hz << " Hz\n"
+              << "Accelerometer: "
+              << (capabilities.accelerometer.present ? "present" : "unavailable")
+              << (capabilities.accelerometer.enabled ? ", enabled" : ", disabled")
+              << " | sample rate=" << capabilities.accelerometer.sample_rate_hz << " Hz\n"
+              << "Standard rumble: " << (capabilities.standard_rumble ? "yes" : "no")
+              << " | trigger rumble: " << (capabilities.trigger_rumble ? "yes" : "no")
+              << "\nGrip Sense through SDL 3.4.22: unavailable"
+              << "\nThumbstick touch through SDL 3.4.22: unavailable\n";
+}
+
+void print_sample(const scvi::input::ControllerSample& sample)
+{
+    std::cout << std::fixed << std::setprecision(2)
+              << "\nInput sample @" << sample.timestamp_ns << " ns\n"
+              << "  Buttons down:";
+    bool any_button = false;
+    for (std::size_t index = 0; index < sample.buttons.size(); ++index) {
+        if (sample.buttons[index].supported && sample.buttons[index].pressed) {
+            std::cout << ' ' << kButtonNames[index];
+            any_button = true;
+        }
+    }
+    if (!any_button) {
+        std::cout << " none";
+    }
+
+    std::cout << "\n  Axes:";
+    for (std::size_t index = 0; index < sample.axes.size(); ++index) {
+        if (sample.axes[index].supported) {
+            std::cout << ' ' << kAxisNames[index] << '=' << sample.axes[index].value;
+        }
+    }
+
+    for (std::size_t pad_index = 0; pad_index < sample.touchpads.size(); ++pad_index) {
+        const auto& pad = sample.touchpads[pad_index];
+        if (!pad.supported) {
+            continue;
+        }
+
+        std::cout << "\n  Touchpad " << pad_index << ':';
+        bool any_finger = false;
+        for (std::size_t finger_index = 0; finger_index < pad.fingers.size(); ++finger_index) {
+            const auto& finger = pad.fingers[finger_index];
+            if (finger.valid && finger.down) {
+                std::cout << " finger" << finger_index
+                          << "=(" << finger.x << ',' << finger.y
+                          << ", pressure=" << finger.pressure << ')';
+                any_finger = true;
+            }
+        }
+        if (!any_finger) {
+            std::cout << " no touch";
+        }
+    }
+
+    if (sample.gyro.available) {
+        std::cout << "\n  Gyro:";
+        if (sample.gyro.valid) {
+            std::cout << " (" << sample.gyro.values[0] << ", "
+                      << sample.gyro.values[1] << ", "
+                      << sample.gyro.values[2] << ") rad/s";
+        } else {
+            std::cout << " no valid sample";
+        }
+    }
+
+    if (sample.accelerometer.available) {
+        std::cout << "\n  Accelerometer:";
+        if (sample.accelerometer.valid) {
+            std::cout << " (" << sample.accelerometer.values[0] << ", "
+                      << sample.accelerometer.values[1] << ", "
+                      << sample.accelerometer.values[2] << ") m/s^2";
+        } else {
+            std::cout << " no valid sample";
+        }
+    }
+
+    std::cout << '\n';
+}
+
+} // namespace
+
+int main(int argc, char** argv)
+{
+    Options options{};
+    if (!parse_options(argc, argv, options)) {
+        return 2;
+    }
+
+    scvi::input::Sdl3Backend backend;
+    std::string error;
+    if (!backend.initialize(error)) {
+        std::cerr << "SDL initialization failed: " << error << '\n';
+        return 1;
+    }
+
+    const auto devices = backend.enumerate_devices(&error);
+    if (!error.empty()) {
+        std::cerr << "Device enumeration failed: " << error << '\n';
+        return 1;
+    }
+
+    print_devices(devices);
+    if (options.list_only) {
+        return 0;
+    }
+    if (devices.empty()) {
+        std::cerr << "Connect a controller and run the probe again.\n";
+        return 3;
+    }
+
+    std::size_t selected_index = 0;
+    if (options.device_index.has_value()) {
+        selected_index = *options.device_index;
+    } else if (devices.size() > 1) {
+        std::cout << "Select a device index: ";
+        if (!(std::cin >> selected_index)) {
+            std::cerr << "Invalid device selection.\n";
+            return 2;
+        }
+    }
+
+    if (selected_index >= devices.size()) {
+        std::cerr << "Device index is out of range.\n";
+        return 2;
+    }
+
+    if (!backend.open_device(devices[selected_index].instance_id, error)) {
+        std::cerr << "Could not open selected gamepad: " << error << '\n';
+        return 1;
+    }
+
+    const auto* device = backend.current_device();
+    if (device == nullptr) {
+        std::cerr << "Backend opened no device.\n";
+        return 1;
+    }
+    print_capabilities(backend.capabilities(), *device);
+
+    std::signal(SIGINT, handle_signal);
+    const auto start = std::chrono::steady_clock::now();
+    auto last_print = start - std::chrono::seconds(1);
+    std::cout << "\nPolling input. Press Ctrl+C to stop.\n";
+
+    while (g_running != 0) {
+        scvi::input::ControllerSample sample{};
+        if (!backend.update(sample, error)) {
+            std::cerr << "Input polling stopped: " << error << '\n';
+            break;
+        }
+
+        const auto now = std::chrono::steady_clock::now();
+        if (now - last_print >= std::chrono::milliseconds(250)) {
+            print_sample(sample);
+            last_print = now;
+        }
+
+        if (options.duration_seconds > 0 &&
+            now - start >= std::chrono::seconds(options.duration_seconds)) {
+            break;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(8));
+    }
+
+    backend.close_device();
+    backend.shutdown();
+    std::cout << "Probe stopped.\n";
+    return 0;
+}
