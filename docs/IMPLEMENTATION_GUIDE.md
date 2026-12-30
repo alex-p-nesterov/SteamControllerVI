@@ -28,18 +28,18 @@ SteamControllerVI — Windows x64 мод для GTA VI, загружаемый V
 
 ## 2. Состояние исходного репозитория
 
-Текущая ветка main содержит native configuration foundation и минимальный VISE plugin lifecycle. Это ещё не готовый мод: аппаратный backend и игровые интеграции не реализованы.
+`main` содержит native configuration foundation и минимальный VISE plugin lifecycle. В `feature/sdl3-input-backend` добавлен SDL 3.4.22 input backend и standalone probe. Это всё ещё не готовый мод: физическая матрица устройства, VISE runtime integration, Normalizer, Mapper, GameControlSink и camera integration остаются незавершёнными.
 
 | Файл | Текущее содержимое | Следующая задача |
 |---|---|---|
-| CMakeLists.txt | Корневой CMake, C++20, VISE SDK include path, tests option, pinned nlohmann/json 3.12.0 с SHA-256 | Добавить и закрепить SDL3 dependency |
-| native/CMakeLists.txt | Сборка SteamControllerVI.asi из plugin.cpp и controller_config.cpp | Подключить backend, mapper, VISE bridge |
-| native/src/plugin.cpp | Минимальные init/shutdown, tick registration, log | Добавить event bridge, lifecycle, backend ownership, статус |
+| CMakeLists.txt | Корневой CMake, C++20, pinned nlohmann/json 3.12.0 и SDL 3.4.22 static archive с SHA-256; опции plugin/tests/input probe | Проверять и обновлять dependency только вместе с regression tests |
+| native/CMakeLists.txt | `scvi_input_backend` static library и условная сборка SteamControllerVI.asi | Подключить backend к безопасному plugin lifecycle, затем добавить Normalizer/Mapper |
+| native/src/plugin.cpp | Минимальные init/shutdown, tick registration, log; SDL backend пока не стартует из VISE lifecycle | Добавить контролируемый backend owner и статус только после lifecycle tests |
 | native/include/controller_config.hpp | Typed schema v2 model: global settings, named profiles, both touchpads, gyro, 4 paddles and haptics | Расширять только при подтверждённой необходимости Mapper/runtime |
 | native/src/controller_config.cpp | Defaults, strict native validation, JSON parse/serialize and v1 → v2 migration | Keep model/parser tests in sync with any schema change |
 | config/default.json | Canonical schema v2 default profile with four independent paddle bindings | Keep it aligned with config/schema.json and C++ model |
 | luau/main.luau | Placeholder | Сделать UI Kit page и config persistence / event bridge |
-| tests/controller_config_tests.cpp | Defaults, v2 round-trip, v1 migration, strict schema/type/range checks, canonical JSON/schema files | Добавлять Mapper, sensor и backend tests на соответствующих этапах |
+| tests/unit/config/controller_config_tests.cpp | Config tests; `tests/unit/backend/input_values_tests.cpp` проверяет axis conversion и finite touch sample validation | Добавлять contract/SDL integration tests на соответствующих этапах |
 | docs/ | Документация до этой работы отсутствовала | Добавлены файлы этого документационного набора |
 
 Не менять файл только ради красивой архитектуры. Разбивать модули, когда появится функциональность и тесты.
@@ -55,7 +55,7 @@ SteamControllerVI — Windows x64 мод для GTA VI, загружаемый V
 - VISE Developer SDK, согласованный с VISE runtime.
 - SDL3 3.4.22 как рекомендуемая стабильная версия для новой реализации.
 
-Steam Controller (2026) support вошёл в SDL начиная с ветки 3.4.10. SDL 3.4.22 — последний стабильный релиз на 2026-12-27. SDL 3.4.23 уже присутствует как development update, но не следует автоматически использовать development snapshot в release build.
+Steam Controller (2026) support вошёл в SDL начиная с ветки 3.4.10. SDL 3.4.22 — выбранный и закреплённый стабильный baseline на 2026-12-30. CMake собирает static SDL target из проверенного release archive.
 
 SDL 3.6.0 API для CapSense не считать доступным в SDL 3.4.x. Проверять доступность по compile-time version и runtime capability, а не только по имени устройства.
 
@@ -307,34 +307,28 @@ Validate all floats: reject NaN, infinity, negative values where not allowed, an
 Текущая конфигурация build:
 
 ~~~powershell
-cmake -S . -B build -A x64 -DVISE_SDK_INCLUDE_DIR="C:/path/to/VISE-SDK/include"
-cmake --build build --config Release
+cmake -S . -B build -A x64 -DVISE_SDK_INCLUDE_DIR="C:/path/to/VISE-SDK/include" -DSCVI_BUILD_INPUT_PROBE=ON
+cmake --build build --config Release --parallel
 ctest --test-dir build -C Release --output-on-failure
 ~~~
 
-CMake требует nlohmann/json 3.12.0. Он находит точный установленный package или загружает закреплённый release archive с SHA-256 проверкой. Для offline build можно установить package и задать SCVI_FETCH_DEPENDENCIES=OFF. SDL3 пока не подключён.
+Для SDL probe и тестов без VISE SDK:
 
-Ожидаемый output Visual Studio multi-config:
-- build/native/Release/SteamControllerVI.asi
-
-После реализации этапа device discovery:
-- найти SDL3 package в CMake;
-- pin стабильную версию 3.4.22;
-- добавить SDL3 include/link только к native plugin;
-- проверить, что в runtime разрешается правильная SDL3 DLL, если используется shared target;
-- добавить проверку версии SDL при старте и записывать её в status;
-- не смешивать headers одной версии и DLL другой версии.
-
-Пример планируемого CMake подключения SDL3:
-
-~~~cmake
-find_package(SDL3 3.4.10 CONFIG REQUIRED)
-
-target_link_libraries(SteamControllerVI PRIVATE SDL3::SDL3)
-target_compile_definitions(SteamControllerVI PRIVATE SCVI_HAS_SDL3=1)
+~~~powershell
+cmake -S . -B build -A x64 -DSCVI_BUILD_PLUGIN=OFF -DSCVI_BUILD_TESTS=ON -DSCVI_BUILD_INPUT_PROBE=ON
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release --output-on-failure
 ~~~
 
-Версию SDL для release build фиксировать в dependency manifest / CI, а не брать latest без контроля.
+CMake находит или загружает pinned nlohmann/json 3.12.0 и SDL 3.4.22 static archive с SHA-256 проверкой. Для offline build нужно установить точные CMake packages и задать `SCVI_FETCH_DEPENDENCIES=OFF`.
+
+Ожидаемый output Visual Studio multi-config:
+- `build/native/Release/SteamControllerVI.asi`;
+- `build/tools/Release/scvi_input_probe.exe`.
+
+SDL backend build использует `SDL3::SDL3-static`. Probe выводит compile-time и linked SDL versions. Он должен показывать 3.4.22.
+
+Полная инструкция по запуску probe и hardware matrix находится в [SDL3_INPUT_POC.md](SDL3_INPUT_POC.md). Версию SDL нельзя обновлять без отдельного regression test.
 
 ## 9. Последовательность разработки
 
@@ -352,15 +346,21 @@ Exit criteria: config tests проходят на MSVC и Clang ASan/UBSan; sche
 
 ### Phase 1 — Device discovery POC
 
-- Подключить SDL 3.4.22.
-- Инициализировать SDL_INIT_GAMEPAD.
-- Перечислить gamepads, открыть только подходящий контроллер.
-- Записать name, VID/PID, mapping, instance ID и capabilities.
-- Пройти тесты USB / 2.4 GHz Puck / Bluetooth.
-- Проверить ситуацию, когда Steam client запущен и когда он закрыт.
-- Проверить поведение при запуске GTA VI через реальный VODKA Launcher workflow.
+**Код реализован на `feature/sdl3-input-backend`; аппаратная приёмка ожидает ручного запуска probe.**
 
-Exit criteria: обнаружение стабильно; нет зависаний; reconnect работает; определён список доступных функций на каждом connection mode.
+- [x] Закрепить SDL 3.4.22 static dependency и SHA-256 в CMake.
+- [x] Реализовать SDL Gamepad subsystem lifecycle и ручной `SDL_UpdateGamepads()`.
+- [x] Перечислять SDL gamepads, открывать и закрывать выбранное устройство.
+- [x] Собирать name, GUID, optional serial, path, VID/PID, mapping, instance ID и runtime capabilities.
+- [x] Читать mapped buttons, axes, triggers, touchpads/fingers/pressure, available gyro/accelerometer.
+- [x] Обрабатывать disconnect безопасным сбросом sample и закрытием handle.
+- [x] Добавить standalone `scvi_input_probe` и unit tests для axis/touch conversion.
+- [ ] Пройти USB-C / 2.4 GHz Puck / Bluetooth с реальным Steam Controller.
+- [ ] Повторить все соединения с запущенным и закрытым Steam Client.
+- [ ] Проверить физический порядок paddle и sensor/touchpad axes.
+- [ ] Выполнить 10 reconnect cycles для каждого заявленного connection mode.
+
+Exit criteria: hardware matrix passed and recorded. A successful CI build or SDL virtual gamepad test alone does not close this phase.
 
 ### Phase 2 — Normalized controller state
 
