@@ -1,5 +1,6 @@
 #include "backend/controller_state.hpp"
 #include "backend/sdl3_backend.hpp"
+#include "backend/steam_controller_mapping.hpp"
 
 #include <SDL3/SDL.h>
 
@@ -127,6 +128,7 @@ void print_devices(const std::vector<scvi::input::DeviceInfo>& devices)
                   << std::setw(4) << device.vendor_id << ':'
                   << std::setw(4) << device.product_id << std::dec
                   << " | type=" << (device.type.empty() ? "unknown" : device.type)
+                  << " | family=" << scvi::input::device_family_name(device.family)
                   << '\n';
         if (!device.path.empty()) {
             std::cout << "      path: " << device.path << '\n';
@@ -148,6 +150,7 @@ void print_capabilities(
               << "Identity: " << device.vendor_id << ':' << device.product_id
               << " | product version=" << device.product_version
               << " | firmware version=" << device.firmware_version
+              << " | family=" << scvi::input::device_family_name(device.family)
               << " | GUID=" << device.guid << '\n';
     if (!device.serial.empty()) {
         std::cout << "Serial: " << device.serial << '\n';
@@ -182,8 +185,23 @@ void print_capabilities(
               << " | sample rate=" << capabilities.accelerometer.sample_rate_hz << " Hz\n"
               << "Standard rumble: " << (capabilities.standard_rumble ? "yes" : "no")
               << " | trigger rumble: " << (capabilities.trigger_rumble ? "yes" : "no")
-              << "\nGrip Sense through SDL 3.4.22: unavailable"
-              << "\nThumbstick touch through SDL 3.4.22: unavailable\n";
+              << '\n';
+
+    if (capabilities.steam_controller.recognized) {
+        const auto yes_no = [](bool supported) {
+            return supported ? "yes" : "no";
+        };
+        const auto& steam = capabilities.steam_controller;
+        std::cout << "Steam Controller mapped controls:"
+                  << "\n  QAM: " << yes_no(steam.qam)
+                  << " | left touchpad click: " << yes_no(steam.left_touchpad_click)
+                  << " | right touchpad click: " << yes_no(steam.right_touchpad_click)
+                  << "\n  Left stick touch: " << yes_no(steam.left_stick_touch)
+                  << " | right stick touch: " << yes_no(steam.right_stick_touch)
+                  << "\n  Left Grip Sense: " << yes_no(steam.left_grip_touch)
+                  << " | right Grip Sense: " << yes_no(steam.right_grip_touch)
+                  << '\n';
+    }
 }
 
 void print_sample(const scvi::input::ControllerSample& sample)
@@ -200,6 +218,24 @@ void print_sample(const scvi::input::ControllerSample& sample)
     }
     if (!any_button) {
         std::cout << " none";
+    }
+
+    if (sample.steam_controller.recognized) {
+        const auto state = [](const scvi::input::DigitalInputSample& input) {
+            if (!input.supported) {
+                return "unsupported";
+            }
+            return input.pressed ? "down" : "up";
+        };
+        const auto& steam = sample.steam_controller;
+        std::cout << "\n  Steam controls:"
+                  << " QAM=" << state(steam.qam)
+                  << " LeftTouchpadClick=" << state(steam.left_touchpad_click)
+                  << " RightTouchpadClick=" << state(steam.right_touchpad_click)
+                  << "\n    LeftStickTouch=" << state(steam.left_stick_touch)
+                  << " RightStickTouch=" << state(steam.right_stick_touch)
+                  << "\n    LeftGripTouch=" << state(steam.left_grip_touch)
+                  << " RightGripTouch=" << state(steam.right_grip_touch);
     }
 
     std::cout << "\n  Axes:";
