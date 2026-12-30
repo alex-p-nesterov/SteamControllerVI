@@ -106,7 +106,7 @@ The **Cleanup GitHub Actions runs** workflow is manual. Select one mode:
 
 The workflow starts in dry-run mode. Review its run summary first. To delete runs, set `dry_run` to `false` and enter `DELETE` in the confirmation field. The cleanup excludes the current cleanup run and all queued or running workflows. Deleting a workflow run also removes its logs and artifacts. It does not delete Actions caches.
 
-The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Implemented tests cover configuration and pure input-value conversion. Physical SDL device, VISE runtime, game output and hardware integration still require their respective environments.
+The shared test harness and current coverage are documented in [tests/README.md](tests/README.md). Implemented tests cover configuration, pure input-value conversion and Steam Triton-specific semantic mapping. Physical SDL device, VISE runtime, game output and hardware integration still require their respective environments.
 
 ## Current implementation
 
@@ -118,6 +118,7 @@ The shared test harness and current coverage are documented in [tests/README.md]
 - [x] Controller configuration types, strict validation, serialization, migration and unit tests.
 - [x] SDL 3.4.22 backend library and standalone input probe (feature branch).
 - [x] SDL device enumeration, open/close, capability probing and input sampling (feature branch).
+- [x] Steam Triton QAM, touchpad clicks, thumbstick touch and Grip Sense mapped into typed input fields (feature branch).
 - [ ] Physical Steam Controller validation over USB-C, Puck 2.4 GHz and Bluetooth.
 - [ ] Gyro and touchpad calibration.
 - [ ] VISE Luau settings UI and persistence bridge.
