@@ -12,7 +12,7 @@ tests/
       controller_config_tests.cpp
     mapper/        # Add tests with the Mapper implementation.
     normalizer/    # Add tests with normalized state and calibration.
-    backend/       # Input conversion tests are implemented; add backend contracts here.
+    backend/       # Input conversion and Steam Triton mapping tests are implemented; add backend contracts here.
   integration/
     backend/      # SDL adapter integration; requires the backend implementation.
     vise/          # Requires a VISE runtime or a documented host test double.
@@ -20,7 +20,7 @@ tests/
   hardware/        # Manual/automated test records for physical controllers.
 ```
 
-Only the current source files are built. `unit/backend/input_values_tests.cpp` tests the pure SDL input conversion helpers. The SDL adapter itself is built by the Windows CI job, but device integration and physical hardware behavior remain unverified. Add each new test source explicitly to `SCVI_TEST_SOURCES` in `tests/CMakeLists.txt`. Do not add empty or speculative production interfaces only to make a test compile.
+Only the current source files are built. `unit/backend/input_values_tests.cpp` tests pure axis/touch conversion. `unit/backend/steam_controller_mapping_tests.cpp` covers Steam Triton VID/PID classification, typed decoding of QAM/touchpad/stick/grip signals, generic-button alias suppression and the guarantee that generic gamepads are not rewritten. The SDL adapter itself is built by Windows CI, but device integration and physical hardware behavior remain unverified. Add each new test source explicitly to `SCVI_TEST_SOURCES` in `tests/CMakeLists.txt`. Do not add empty or speculative production interfaces only to make a test compile.
 
 ## Test runner
 
@@ -87,11 +87,15 @@ A test must target behavior in implemented code. When the related module does no
 - Profile/layer changes and reset behavior.
 - Disconnect releases all logical actions.
 
-### Input values (implemented)
+### Input values and Steam Triton mapping (implemented)
 
 - Symmetric stick axis conversion across -32768..32767.
 - Trigger conversion across 0..32767, with negative values clamped to zero.
 - Rejection of non-finite touch coordinates and pressure.
+- Exact Steam Triton VID/PID family recognition.
+- Mapped MISC/TOUCHPAD button decoding into QAM, left/right touchpad clicks, left/right stick touch and left/right Grip Sense.
+- Suppression of the seven promoted aliases from the generic button array.
+- Generic SDL gamepads keep their original Misc button semantics.
 
 ### SDL backend integration (pending)
 
