@@ -71,6 +71,19 @@ Sample the first device for 30 seconds:
 
 Omit \`--duration-seconds\` to poll until Ctrl+C. When more than one device is present, select the intended controller explicitly. The index is the current SDL enumeration order and is not a persistent device identity.
 
+### Reconnect watch mode
+
+The controller must be connected when watch mode starts. The probe records its VID, PID, family and SDL GUID. After disconnect, it scans the device list every 500 ms and reopens the controller only when exactly one device matches that identity.
+
+\`\`\`powershell
+.\\build\\tools\\Release\\scvi_input_probe.exe --watch --device-index 0
+
+# Run a bounded reconnect test
+.\\build\\tools\\Release\\scvi_input_probe.exe --watch --device-index 0 --duration-seconds 600
+\`\`\`
+
+The mode does not silently select a device when multiple controllers match. It reports the ambiguity and waits. Keep the controller in the same connection mode during one run. USB-C, Puck and Bluetooth must be tested in separate runs because SDL may report different product identities for different transports.
+
 ## Hardware acceptance matrix
 
 Run each row on the same Windows installation and record the actual controller firmware version when SDL reports it.

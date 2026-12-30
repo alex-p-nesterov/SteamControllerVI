@@ -29,6 +29,7 @@ void handle_signal(int)
 
 struct Options {
     bool list_only{false};
+    bool watch_reconnect{false};
     std::optional<std::size_t> device_index;
     std::uint32_t duration_seconds{0};
 };
@@ -39,8 +40,10 @@ void print_usage()
         << "SteamControllerVI SDL3 input probe\n\n"
         << "Usage:\n"
         << "  scvi_input_probe --list\n"
-        << "  scvi_input_probe [--device-index N] [--duration-seconds N]\n\n"
-        << "Without --duration-seconds, polling continues until Ctrl+C.\n";
+        << "  scvi_input_probe [--device-index N] [--duration-seconds N]\n"
+        << "  scvi_input_probe --watch [--device-index N] [--duration-seconds N]\n\n"
+        << "Without --duration-seconds, polling continues until Ctrl+C.\n"
+        << "--watch reopens the initially selected device after reconnect.\n";
 }
 
 bool parse_unsigned(std::string_view text, std::uint32_t& value)
@@ -70,6 +73,10 @@ bool parse_options(int argc, char** argv, Options& options)
         }
         if (argument == "--list") {
             options.list_only = true;
+            continue;
+        }
+        if (argument == "--watch") {
+            options.watch_reconnect = true;
             continue;
         }
         if (argument == "--device-index" || argument == "--duration-seconds") {
@@ -202,6 +209,20 @@ void print_capabilities(
                   << " | right Grip Sense: " << yes_no(steam.right_grip_touch)
                   << '\n';
     }
+}
+
+bool matches_reconnect_target(
+    const scvi::input::DeviceInfo& candidate,
+    const scvi::input::DeviceInfo& target)
+{
+    if (candidate.vendor_id != target.vendor_id ||
+        candidate.product_id != target.product_id ||
+        candidate.family != target.family) {
+        return false;
+    }
+
+    // Do not guess when SDL did not provide a stable GUID.
+    return !target.guid.empty() && candidate.guid == target.guid;
 }
 
 void print_sample(const scvi::input::ControllerSample& sample)
@@ -353,7 +374,9 @@ int main(int argc, char** argv)
         return 2;
     }
 
-    if (!backend.open_device(devices[selected_index].instance_id, error)) {
+    const scvi::input::DeviceInfo reconnect_target = devices[selected_index];
+
+    if (!backend.open_device(reconnect_target.instance_id, error)) {
         std::cerr << "Could not open selected gamepad: " << error << '\n';
         return 1;
     }
@@ -368,24 +391,91 @@ int main(int argc, char** argv)
     std::signal(SIGINT, handle_signal);
     const auto start = std::chrono::steady_clock::now();
     auto last_print = start - std::chrono::seconds(1);
+    auto last_scan = start - std::chrono::seconds(1);
+    bool waiting_message_printed = false;
+
     std::cout << "\nPolling input. Press Ctrl+C to stop.\n";
+    if (options.watch_reconnect) {
+        std::cout << "Reconnect watch target: VID:PID="
+                  << std::hex << std::setfill('0')
+                  << std::setw(4) << reconnect_target.vendor_id << ':'
+                  << std::setw(4) << reconnect_target.product_id << std::dec
+                  << " | GUID=" << reconnect_target.guid << '\n'
+                  << "Watch mode reopens only one unambiguous matching device.\n";
+    }
 
     while (g_running != 0) {
-        scvi::input::ControllerSample sample{};
-        if (!backend.update(sample, error)) {
-            std::cerr << "Input polling stopped: " << error << '\n';
-            break;
-        }
-
         const auto now = std::chrono::steady_clock::now();
-        if (now - last_print >= std::chrono::milliseconds(250)) {
-            print_sample(sample);
-            last_print = now;
-        }
 
         if (options.duration_seconds > 0 &&
             now - start >= std::chrono::seconds(options.duration_seconds)) {
             break;
+        }
+
+        if (backend.device_open()) {
+            scvi::input::ControllerSample sample{};
+            if (!backend.update(sample, error)) {
+                std::cerr << "Input polling stopped: " << error << '\n';
+                if (!options.watch_reconnect) {
+                    break;
+                }
+                last_scan = now - std::chrono::seconds(1);
+            } else if (now - last_print >= std::chrono::milliseconds(250)) {
+                print_sample(sample);
+                last_print = now;
+            }
+        }
+
+        if (!backend.device_open()) {
+            if (!options.watch_reconnect) {
+                break;
+            }
+
+            if (now - last_scan >= std::chrono::milliseconds(500)) {
+                last_scan = now;
+                std::string enumeration_error;
+                const auto current_devices = backend.enumerate_devices(&enumeration_error);
+                if (!enumeration_error.empty()) {
+                    std::cerr << "Device enumeration failed: "
+                              << enumeration_error << '\n';
+                } else {
+                    std::size_t match_count = 0;
+                    std::uint32_t matching_instance_id = 0;
+                    for (const auto& candidate : current_devices) {
+                        if (matches_reconnect_target(candidate, reconnect_target)) {
+                            ++match_count;
+                            matching_instance_id = candidate.instance_id;
+                        }
+                    }
+
+                    if (match_count == 1) {
+                        if (backend.open_device(matching_instance_id, error)) {
+                            const auto* reconnected_device = backend.current_device();
+                            if (reconnected_device != nullptr) {
+                                std::cout << "\nReconnected device: "
+                                          << reconnected_device->name
+                                          << " | instance="
+                                          << reconnected_device->instance_id << '\n';
+                                print_capabilities(backend.capabilities(), *reconnected_device);
+                            }
+                            waiting_message_printed = false;
+                            last_print = now - std::chrono::seconds(1);
+                        } else {
+                            std::cerr << "Could not reopen matching device: "
+                                      << error << '\n';
+                        }
+                    } else if (match_count > 1) {
+                        if (!waiting_message_printed) {
+                            std::cerr << "Multiple devices match the reconnect identity. "
+                                      << "Refusing ambiguous auto-selection.\n";
+                            waiting_message_printed = true;
+                        }
+                    } else if (!waiting_message_printed) {
+                        std::cout << "Waiting for the selected controller to reconnect...\n";
+                        waiting_message_printed = true;
+                    }
+                }
+            }
         }
 
         std::this_thread::sleep_for(std::chrono::milliseconds(8));
