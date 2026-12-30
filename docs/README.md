@@ -7,18 +7,19 @@
 1. [Roadmap разработки](ROADMAP.md) — этапы, текущий статус и критерии приёмки.
 2. [Полное руководство по реализации](IMPLEMENTATION_GUIDE.md) — архитектура, этапы разработки, зависимости, контракты модулей, настройки и порядок интеграции.
 3. [Native implementation](NATIVE_IMPLEMENTATION.md) — C++ modules, worker lifecycle, Event Bus callbacks, configuration publication and CMake integration.
-4. [Backend устройства и SDL3](INPUT_BACKEND.md) — обнаружение контроллера, тачпады, кнопки, лепестки, gyro, сенсоры, haptics, ограничения SDL и пример кода.
-5. [Mapper и алгоритмы](MAPPER_AND_ALGORITHMS.md) — normalized state, C++ models, deadzone, D-pad hysteresis, touchpad response, gyro and paddle state machine.
-6. [Игровой ввод и hook камеры](GAME_INPUT_AND_CAMERA_HOOK.md) — VISE ABI, GTA VI LookInputBlock, точка LookPull, конфликт с VODKA и безопасное внедрение.
-7. [Luau UI, конфигурация и профили](UI_AND_PROFILES.md) — VISE UI Kit, Event Bus, JSON schema, миграция, профили и пример скрипта.
-8. [Тестирование и выпуск](TESTING_AND_RELEASE.md) — тест-план, чек-листы, критерии готовности, диагностика и выпуск.
-9. [Native test suite](../tests/README.md) — test runner, правила и план unit/contract/integration/hardware tests.
+4. [Backend устройства и SDL3](INPUT_BACKEND.md) — архитектура backend, устройства, тачпады, paddles, sensors, haptics и thread safety.
+5. [SDL3 Input POC](SDL3_INPUT_POC.md) — инструкции по сборке и запуску standalone probe, а также аппаратная матрица.
+6. [Mapper и алгоритмы](MAPPER_AND_ALGORITHMS.md) — normalized state, C++ models, deadzone, D-pad hysteresis, touchpad response, gyro and paddle state machine.
+7. [Игровой ввод и hook камеры](GAME_INPUT_AND_CAMERA_HOOK.md) — VISE ABI, GTA VI LookInputBlock, точка LookPull, конфликт с VODKA и безопасное внедрение.
+8. [Luau UI, конфигурация и профили](UI_AND_PROFILES.md) — VISE UI Kit, Event Bus, JSON schema, миграция, профили и пример скрипта.
+9. [Тестирование и выпуск](TESTING_AND_RELEASE.md) — тест-план, чек-листы, критерии готовности, диагностика и выпуск.
+10. [Native test suite](../tests/README.md) — test runner, правила и план unit/contract/integration/hardware tests.
 
 ## Статус документа
 
 Документация описывает целевую реализацию. Она не означает, что все функции уже реализованы в исходном коде.
 
-На момент проверки ветки main репозиторий содержит:
+Ветка `main` содержит:
 - CMake entry point и сборку C++20 plugin;
 - минимальный VISE plugin lifecycle на ABI 1.0;
 - typed configuration model v2 в native/include/controller_config.hpp;
@@ -27,16 +28,16 @@
 - reusable native test runner и config unit tests: defaults, validation, schema v2 round-trip, schema v1 migration и проверка canonical JSON/schema файлов;
 - placeholder Luau script.
 
-В репозитории реализованы typed configuration model v2, native validation, JSON parsing/serialization, миграция schema v1 → v2 и unit tests для конфигурации. CMake использует nlohmann/json 3.12.0 с проверкой SHA-256. CI проверяет Windows plugin build и выполняет portable unit tests под Clang ASan/UBSan. SDL3/HID backend, device discovery, Mapper, GameControlSink, camera hook, VISE Event Bus bridge и настройки UI пока не реализованы. Актуальные этапы и критерии приёмки приведены в [Roadmap](ROADMAP.md).
+В `feature/sdl3-input-backend` добавлены SDL 3.4.22 static backend, discovery/open/close, capability probe, live polling и standalone `scvi_input_probe`. Также добавлены pure input conversion unit tests и CI job, который собирает и публикует probe. Физическая проверка USB-C/Puck/Bluetooth ещё не выполнена. Normalizer, Mapper, GameControlSink, camera hook, VISE Event Bus bridge и UI остаются следующими этапами. Статус не следует смешивать с состоянием `main` до слияния feature-ветки. Актуальные критерии приёмки приведены в [Roadmap](ROADMAP.md).
 
 ## Зафиксированная версия внешних API
 
-Дата проверки документации: 2026-12-27.
+Дата проверки документации: 2026-12-30.
 
 | Компонент | Базовая версия | Примечание |
 |---|---:|---|
 | VISE C ABI | 1.10 в текущей документации VISE | Для hooks нужен ABI 1.6 или новее. Для native/Luau Event Bus нужен ABI 1.3 или новее. Проверять ABI установленного runtime. |
-| SDL3 | 3.4.22 | Последний стабильный релиз на дату проверки. SDL 3.4.10 — минимальная версия, в которую вошла поддержка Steam Controller (2026). |
+| SDL3 | 3.4.22 | Версия, закреплённая в feature-ветке. SDL 3.4.10 — минимальная версия baseline с поддержкой нового Steam Controller; физические транспортные режимы ещё требуют проверки. |
 | C++ | C++20 | Уже используется проектом. |
 | CMake | 3.24+ | Уже задано в корневом CMakeLists.txt. |
 | Windows | x64 | Целевая платформа native .asi и VISE game hooks. |
@@ -54,6 +55,7 @@ SDL 3.4.x не содержит SDL CapSense API: соответствующие
 - Если backend не может обеспечить функцию, показывать ограничение в статусе и безопасно отключать эту функцию.
 - Не выполнять game natives из detour-функции hook. Detour не обязательно вызывается на script tick thread.
 - Не хранить указатели на объект SDL_Gamepad после закрытия устройства.
+- Использовать SDL-independent samples вне backend и не считать capability flag доказательством работы физического контроля.
 - Не выгружать состояние, используемое hook, пока не закончились все вызовы detour.
 
 ## Источники
