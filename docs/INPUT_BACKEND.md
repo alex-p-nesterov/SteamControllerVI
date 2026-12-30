@@ -1,10 +1,12 @@
 # Backend устройства: Steam Controller (2026) и SDL3
 
-Дата проверки: 2026-12-27.
+Дата проверки: 2026-12-30.
 
 ## 1. Назначение
 
-Backend читает физический контроллер и выдаёт нормализованные данные. Он не должен знать правила управления GTA VI. Он не должен напрямую вызывать VISE natives или изменять игровую память.
+Backend читает физический контроллер и выдаёт SDL-независимые samples. Он не знает правил управления GTA VI и не вызывает VISE natives, не внедряет игровые команды и не изменяет игровую память.
+
+**Статус реализации:** `Sdl3Backend`, модель device/capability/sample, input probe и тесты преобразования добавлены в `feature/sdl3-input-backend`. Сборка и аппаратная работа должны быть подтверждены CI и ручной проверкой. Полную матрицу USB/Puck/Bluetooth ещё нельзя считать пройденной. См. [SDL3 Input POC](SDL3_INPUT_POC.md).
 
 Рекомендуемая стратегия:
 1. SDL3 — основной backend для стандартных кнопок, осей, touchpads, gyro, accelerometer и базового rumble.
@@ -37,8 +39,8 @@ Valve указывает для Puck wireless режимов приблизит�
 Рекомендуемая версия для разработки и release: **SDL 3.4.22**.
 
 - SDL 3.4.10 — минимальная версия, в release notes которой указана поддержка нового Steam Controller и исправление rumble для него.
-- SDL 3.4.22 — последняя стабильная версия на 2026-12-27.
-- SDL 3.4.23 присутствует как development update. Не использовать development snapshot в release build без отдельной причины и полного regression test.
+- SDL 3.4.22 — выбранная и закреплённая в CMake стабильная версия baseline на 2026-12-30.
+- CMake закрепляет исходный архив SDL 3.4.22 по SHA-256 и собирает static target. Не обновлять SDL без отдельного аппаратного regression test.
 
 SDL 3.4.x не содержит публичный CapSense API. SDL помечает CapSense типы и функции как доступные начиная с SDL 3.6.0.
 
@@ -58,8 +60,8 @@ SDL 3.4.x не содержит публичный CapSense API. SDL помеч�
 | Touch state | Да | bool down |
 | Touch X/Y | Да | Нормализованные координаты 0..1, origin сверху слева |
 | Touch pressure | API выдаёт значение | Фактический диапазон проверить на устройстве |
-| Gyroscope | Да, если backend экспонирует sensor | Sensor выключен по умолчанию |
-| Accelerometer | Да, если backend экспонирует sensor | Единицы m/s², включая gravity |
+| Gyroscope | Да, если backend экспонирует sensor | Backend запрашивает включение и проверяет результат |
+| Accelerometer | Да, если backend экспонирует sensor | Backend запрашивает включение; единицы m/s², включая gravity |
 | Standard rumble | Да, если устройство поддерживает | Low/high frequency rumble; не HD haptics |
 | Per-trackpad HD haptics | Нет общей гарантии | Нужен отдельный проверенный transport |
 | Grip / stick CapSense | Нет публичного API в SDL 3.4.x | CapSense API доступен с SDL 3.6.0 |
@@ -83,7 +85,9 @@ bool init_sdl_gamepad()
 }
 ~~~
 
-Правила:
+Реализованное правило lifecycle: `Sdl3Backend` вызывает `SDL_InitSubSystem(SDL_INIT_GAMEPAD)` один раз на экземпляр и балансирует вызов через `SDL_QuitSubSystem(SDL_INIT_GAMEPAD)`.
+
+Общие правила:
 - вызывать SDL_InitSubSystem один раз в lifecycle backend;
 - балансировать его своим SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
 - не вызывать SDL_Quit(), если plugin не владеет всеми SDL subsystems процесса;
@@ -415,7 +419,10 @@ SDL документация устанавливает:
 - SDL_PollEvent() может вызвать SDL_PumpEvents() и должен вызываться только на main thread;
 - SDL_PumpEvents() должен вызываться только на main thread;
 - SDL_UpdateGamepads() безопасен для вызова с любого потока;
-- touchpad и sensor getter functions, используемые в этом документе, могут читаться с любого потока согласно их API contracts.
+- если SDL gamepad events отключены, приложение должно самостоятельно вызывать SDL_UpdateGamepads();
+- getter functions, используемые здесь, имеют свои thread-safety contracts — соблюдать их отдельно.
+
+Текущий `Sdl3Backend` сохраняет состояние gamepad-event processing, отключает gamepad events для собственного SDL instance и вызывает `SDL_UpdateGamepads()` перед enumeration/polling. При shutdown он восстанавливает предыдущее boolean состояние events. Он не вызывает `SDL_PollEvent()` или `SDL_PumpEvents()`. Один владелец должен сериализовать все вызовы одного backend instance.
 
 Предпочтительная схема для VISE plugin, который не управляет SDL main loop игры:
 - вызывать SDL_UpdateGamepads() в controller worker;
@@ -465,7 +472,14 @@ true означает, что функция реально доступна у 
 
 ## 15. Backend acceptance checklist
 
-- [ ] SDL version записана в runtime status.
+Реализация кода не означает прохождение аппаратного acceptance. Отдельная инструкция находится в [SDL3_INPUT_POC.md](SDL3_INPUT_POC.md).
+
+- [x] SDL 3.4.22 закреплена в CMake по версии и SHA-256.
+- [x] SDL Gamepad subsystem lifecycle реализован.
+- [x] Enumeration, open/close и runtime capability probe реализованы.
+- [x] Buttons, sticks, triggers, touchpads, pressure and available sensors are sampled.
+- [x] Disconnect clears the sample and closes the opened handle.
+- [ ] SDL version is shown in probe output and captured in runtime status.
 - [ ] Устройство найдено по USB.
 - [ ] Устройство найдено через Puck.
 - [ ] Устройство найдено по Bluetooth.
@@ -499,6 +513,8 @@ true означает, что функция реально доступна у 
 - [SDL_RumbleGamepad](https://wiki.libsdl.org/SDL3/SDL_RumbleGamepad)
 - [SDL_GamepadCapSenseType](https://wiki.libsdl.org/SDL3/SDL_GamepadCapSenseType)
 - [SDL_UpdateGamepads](https://wiki.libsdl.org/SDL3/SDL_UpdateGamepads)
+- [SDL_GamepadEventsEnabled](https://wiki.libsdl.org/SDL3/SDL_GamepadEventsEnabled)
+- [SDL_SetGamepadEventsEnabled](https://wiki.libsdl.org/SDL3/SDL_SetGamepadEventsEnabled)
 - [SDL_PollEvent](https://wiki.libsdl.org/SDL3/SDL_PollEvent)
 - [Steam Controller specifications](https://store.steampowered.com/hardware/steamcontroller)
 - [Steam Controller (2026) SDL support issue](https://github.com/libsdl-org/SDL/issues/15471)
