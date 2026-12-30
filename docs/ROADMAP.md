@@ -32,7 +32,7 @@
 - `tests/CMakeLists.txt` — единый список test sources, CTest registration и опциональные sanitizers;
 - `tests/README.md` — структура, правила и план тестов для будущих модулей.
 
-CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Unit tests теперь покрывают configuration module и чистые функции преобразования input axis/touch samples. Полный SDL adapter, физический контроллер, Normalizer, Mapper, VISE bridge и game output пока не имеют integration/hardware acceptance.
+CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Unit tests покрывают configuration, pure axis/touch conversion и Steam Triton semantic decoding. Decoder tests проверяют точное определение семейства, QAM, оба клика тачпадов, касания стиков и Grip Sense, а также подавление generic aliases. Полный SDL adapter, физическая матрица контроллера, Normalizer, Mapper, VISE bridge и game output пока не имеют integration/hardware acceptance.
 
 ## План этапов
 
@@ -46,12 +46,12 @@ CI выполняет Windows x64 build/plugin tests и отдельный Clang
 - Добавлена SDL-независимая модель `DeviceInfo`, `BackendCapabilities` и `ControllerSample`.
 - Читаются стандартные кнопки, четыре независимых paddle enum, стики, триггеры, доступные пальцы двух тачпадов, pressure, gyro и accelerometer.
 - Добавлена standalone-утилита `scvi_input_probe` для listing и живой диагностики.
-- Добавлены unit tests для axis normalization и finite touch samples.
+- Добавлены unit tests для axis normalization, finite touch samples и Steam Triton semantic mapping.
 - CI настроен собирать и публиковать отдельный Windows x64 probe artifact.
 
 **Ограничения текущего POC**
 - `scvi_input_probe` проверяет SDL mapping, а не удостоверяет личность устройства по жёсткой VID/PID allowlist.
-- Grip Sense и capacitive touch стиков не доступны через публичные функции, выбранные в SDL 3.4.22 baseline.
+- В SDL 3.4.22 нет public typed CapSense API, но backend декодирует mapped MISC3–MISC6 для Steam Triton в отдельные цифровые состояния касания стиков и Grip Sense. Raw capacitance не доступна.
 - Вибрация только инспектируется по capability; команды rumble/HD haptics не отправляются.
 - Backend пока не подключён к lifecycle VISE plugin и не передаёт команды в GTA VI.
 
@@ -63,7 +63,7 @@ CI выполняет Windows x64 build/plugin tests и отдельный Clang
 - Записать версию Windows, SDL, firmware и фактические runtime capabilities.
 
 **План тестирования**
-- Unit: axis conversion и finite touch sample проверки уже добавлены.
+- Unit: axis conversion, finite touch sample и Steam Triton VID/PID/semantic mapping/alias suppression проверки уже добавлены.
 - Contract: fake backend проверяет open/update/close и обработку ошибок после выделения backend interface.
 - SDL integration: no-device, virtual gamepad, open failure, device removed и reconnect — ещё не выполнены.
 - Hardware: реальные USB-C, Puck 2.4 GHz и Bluetooth. Virtual gamepad не заменяет проверку Steam Controller.
