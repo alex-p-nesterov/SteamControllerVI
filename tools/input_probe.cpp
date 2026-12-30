@@ -152,7 +152,7 @@ void print_capabilities(
     if (!device.serial.empty()) {
         std::cout << "Serial: " << device.serial << '\n';
     }
-              << "Axes:";
+    std::cout << "Axes:";
     for (std::size_t index = 0; index < capabilities.axes.size(); ++index) {
         if (capabilities.axes[index]) {
             std::cout << ' ' << kAxisNames[index];
