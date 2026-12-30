@@ -10,6 +10,11 @@ namespace scvi::input {
 inline constexpr std::size_t kMaxTouchpads = 2;
 inline constexpr std::size_t kMaxTouchpadFingers = 4;
 
+enum class DeviceFamily : std::uint8_t {
+    Generic = 0,
+    SteamTriton
+};
+
 enum class Button : std::size_t {
     South = 0,
     East,
@@ -56,6 +61,7 @@ inline constexpr std::size_t kAxisCount = static_cast<std::size_t>(Axis::Count);
 
 struct DeviceInfo {
     std::uint32_t instance_id{0};
+    DeviceFamily family{DeviceFamily::Generic};
     std::string name;
     std::string guid;
     std::string serial;
@@ -74,6 +80,17 @@ struct SensorCapability {
     float sample_rate_hz{0.0F};
 };
 
+struct SteamControllerCapabilities {
+    bool recognized{false};
+    bool qam{false};
+    bool left_touchpad_click{false};
+    bool right_touchpad_click{false};
+    bool left_stick_touch{false};
+    bool right_stick_touch{false};
+    bool left_grip_touch{false};
+    bool right_grip_touch{false};
+};
+
 struct BackendCapabilities {
     std::array<bool, kButtonCount> buttons{};
     std::array<bool, kAxisCount> axes{};
@@ -81,14 +98,9 @@ struct BackendCapabilities {
     std::array<std::uint8_t, kMaxTouchpads> touchpad_finger_slots{};
     SensorCapability gyro{};
     SensorCapability accelerometer{};
+    SteamControllerCapabilities steam_controller{};
     bool standard_rumble{false};
     bool trigger_rumble{false};
-
-    // SDL 3.4.22 does not expose the controller's Grip Sense or stick-touch
-    // state through its public Gamepad API. Keep these false until a verified
-    // transport is added.
-    bool grip_sense{false};
-    bool thumbstick_touch{false};
 };
 
 struct ButtonSample {
@@ -125,6 +137,22 @@ struct SensorSample {
     std::array<float, 3> values{};
 };
 
+struct DigitalInputSample {
+    bool supported{false};
+    bool pressed{false};
+};
+
+struct SteamControllerSample {
+    bool recognized{false};
+    DigitalInputSample qam{};
+    DigitalInputSample left_touchpad_click{};
+    DigitalInputSample right_touchpad_click{};
+    DigitalInputSample left_stick_touch{};
+    DigitalInputSample right_stick_touch{};
+    DigitalInputSample left_grip_touch{};
+    DigitalInputSample right_grip_touch{};
+};
+
 struct ControllerSample {
     bool connected{false};
     std::uint32_t instance_id{0};
@@ -134,6 +162,7 @@ struct ControllerSample {
     std::array<TouchpadSample, kMaxTouchpads> touchpads{};
     SensorSample gyro{};
     SensorSample accelerometer{};
+    SteamControllerSample steam_controller{};
 };
 
 } // namespace scvi::input
