@@ -1,5 +1,6 @@
 add_library(scvi_input_backend STATIC
     src/backend/input_values.cpp
+    src/backend/steam_controller_mapping.cpp
     src/backend/sdl3_backend.cpp
 )
 
