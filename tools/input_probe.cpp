@@ -260,6 +260,12 @@ void print_sample(const scvi::input::ControllerSample& sample)
 
 int main(int argc, char** argv)
 {
+    if (argc == 2 &&
+        (std::string_view(argv[1]) == "--help" || std::string_view(argv[1]) == "-h")) {
+        print_usage();
+        return 0;
+    }
+
     Options options{};
     if (!parse_options(argc, argv, options)) {
         return 2;
