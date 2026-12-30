@@ -57,6 +57,8 @@ inline constexpr std::size_t kAxisCount = static_cast<std::size_t>(Axis::Count);
 struct DeviceInfo {
     std::uint32_t instance_id{0};
     std::string name;
+    std::string guid;
+    std::string serial;
     std::string path;
     std::string type;
     std::string mapping;
