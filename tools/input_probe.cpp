@@ -1,6 +1,8 @@
 #include "backend/controller_state.hpp"
 #include "backend/sdl3_backend.hpp"
 
+#include <SDL3/SDL.h>
+
 #include <array>
 #include <charconv>
 #include <chrono>
@@ -254,6 +256,14 @@ int main(int argc, char** argv)
     if (!parse_options(argc, argv, options)) {
         return 2;
     }
+
+    const int linked_sdl_version = SDL_GetVersion();
+    std::cout << "SDL headers: "
+              << SDL_MAJOR_VERSION << '.' << SDL_MINOR_VERSION << '.' << SDL_MICRO_VERSION
+              << " | linked library: "
+              << SDL_VERSIONNUM_MAJOR(linked_sdl_version) << '.'
+              << SDL_VERSIONNUM_MINOR(linked_sdl_version) << '.'
+              << SDL_VERSIONNUM_MICRO(linked_sdl_version) << "\n";
 
     scvi::input::Sdl3Backend backend;
     std::string error;
