@@ -35,7 +35,8 @@ jobs:
           cmake -S . -B build -A x64 `
             -DVISE_SDK_INCLUDE_DIR="$env:GITHUB_WORKSPACE/third_party/VISE/sdk/include" `
             -DSCVI_BUILD_PLUGIN=ON `
-            -DSCVI_BUILD_TESTS=ON
+            -DSCVI_BUILD_TESTS=ON `
+            -DSCVI_BUILD_INPUT_PROBE=ON
 
       - name: Build plugin and tests
         run: cmake --build build --config Release --parallel
@@ -70,6 +71,35 @@ jobs:
         with:
           name: SteamControllerVI-windows-x64
           path: artifacts/SteamControllerVI/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Verify standalone input probe
+        shell: pwsh
+        run: |
+          $probe = Join-Path $env:GITHUB_WORKSPACE "build/tools/Release/scvi_input_probe.exe"
+          if (-not (Test-Path $probe -PathType Leaf)) {
+            throw "Input probe was not built: $probe"
+          }
+          & $probe --list
+          if ($LASTEXITCODE -ne 0) {
+            throw "Input probe smoke test failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Verify SDL3 gamepad event logging
+        shell: pwsh
+        run: |
+          $probe = Join-Path $env:GITHUB_WORKSPACE "build/tools/Release/scvi_input_probe.exe"
+          & $probe --self-test-events
+          if ($LASTEXITCODE -ne 0) {
+            throw "SDL3 gamepad event logging self-test failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Upload SDL3 input probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: SteamControllerVI-input-probe-windows-x64
+          path: build/tools/Release/scvi_input_probe.exe
           if-no-files-found: error
           retention-days: 14
 

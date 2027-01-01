@@ -1,0 +1,485 @@
+SDL headers: 3.4.22 | linked library: 3.4.22
+Detected 1 SDL gamepad(s):
+  [0] Steam Controller | instance=1 | GUID=03002854de2800000413000002006800 | VID:PID=28de:1304 | type=steam | family=Steam Controller Triton
+      path: \\?\HID#VID_28DE&PID_1304&MI_02&Col03#8&2cc7695b&0&0002#{4d1e55b2-f16f-11cf-88cb-001111000030}
+      mapping: 03002854de2800000413000002006800,*,a:b0,b:b1,back:b4,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b5,leftshoulder:b9,leftstick:b7,lefttrigger:a4,leftx:a0,lefty:a1,rightshoulder:b10,rightstick:b8,righttrigger:a5,rightx:a2,righty:a3,start:b6,x:b2,y:b3,misc1:b11,paddle1:b12,paddle2:b13,paddle3:b14,paddle4:b15,touchpad:b17,misc2:b16,misc3:b19,misc4:b18,misc5:b21,misc6:b20,crc:5428,
+
+Opened device: Steam Controller
+Identity: 10462:4868 | product version=2 | firmware version=0 | family=Steam Controller Triton | GUID=03002854de2800000413000002006800
+Serial: FXB996360155D
+Axes: LeftX LeftY RightX RightY LeftTrigger RightTrigger
+Buttons: A B X Y Back Guide Start L3 R3 LB RB DPadUp DPadDown DPadLeft DPadRight LeftPaddleUpper LeftPaddleLower RightPaddleUpper RightPaddleLower
+Touchpads: 2 [pad 0: 1 finger slot(s)] [pad 1: 1 finger slot(s)]
+Gyroscope: present, enabled | sample rate=248.016 Hz
+Accelerometer: present, enabled | sample rate=248.016 Hz
+Standard rumble: yes | trigger rumble: no
+Steam Controller mapped controls:
+  QAM: yes | left touchpad click: yes | right touchpad click: yes
+  Left stick touch: yes | right stick touch: yes
+  Left Grip Sense: yes | right Grip Sense: yes
+
+Button event logging enabled. Each SDL button DOWN/UP transition is recorded.
+
+Polling input. Press Ctrl+C to stop.
+
+Input sample @286427000 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=0.00 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.05, -0.00, -0.00) rad/s
+  Accelerometer: (0.15, 8.18, -5.30) m/s^2
+
+Input sample @533820400 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=0.00 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.03, 0.03, 0.02) rad/s
+  Accelerometer: (-0.02, 9.90, 2.03) m/s^2
+Button event @762466700 ns | instance=1 | misc5 | DOWN
+
+Input sample @783984000 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=up
+  Axes: LeftX=0.00 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (1.11, -0.11, 0.24) rad/s
+  Accelerometer: (0.08, 8.60, -3.13) m/s^2
+Button event @821494300 ns | instance=1 | misc6 | DOWN
+Button event @897039000 ns | instance=1 | misc6 | UP
+Button event @916658100 ns | instance=1 | misc5 | UP
+Button event @979588100 ns | instance=1 | misc6 | DOWN
+
+Input sample @1034141500 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.64, 0.30, 0.08) rad/s
+  Accelerometer: (1.14, 8.11, -4.28) m/s^2
+
+Input sample @1284808000 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.13, 0.09, -0.12) rad/s
+  Accelerometer: (0.82, 8.23, -4.71) m/s^2
+Button event @1530456600 ns | instance=1 | misc5 | DOWN
+
+Input sample @1534979300 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.12, -0.11, -0.11) rad/s
+  Accelerometer: (0.54, 8.00, -5.49) m/s^2
+
+Input sample @1786136300 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=0.00 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.02, -0.05, -0.05) rad/s
+  Accelerometer: (0.33, 7.99, -5.61) m/s^2
+Button event @1937692400 ns | instance=1 | LeftPaddleUpper | DOWN
+Button event @2024817500 ns | instance=1 | misc5 | UP
+
+Input sample @2036838400 ns
+  Buttons down: LeftPaddleUpper
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=-0.02 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.08, -0.01, 0.00) rad/s
+  Accelerometer: (0.23, 7.79, -5.80) m/s^2
+Button event @2113422900 ns | instance=1 | LeftPaddleUpper | UP
+
+Input sample @2287079400 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.24, 0.03, -0.02) rad/s
+  Accelerometer: (0.08, 8.17, -5.49) m/s^2
+Button event @2291552300 ns | instance=1 | LeftPaddleUpper | DOWN
+Button event @2320570900 ns | instance=1 | misc5 | DOWN
+Button event @2447666900 ns | instance=1 | LeftPaddleUpper | UP
+Button event @2461165900 ns | instance=1 | misc5 | UP
+
+Input sample @2538240300 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=-0.02 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.07, -0.01, 0.00) rad/s
+  Accelerometer: (0.21, 8.14, -5.48) m/s^2
+Button event @2643797200 ns | instance=1 | LeftPaddleUpper | DOWN
+Button event @2679812800 ns | instance=1 | misc5 | DOWN
+Button event @2788394700 ns | instance=1 | LeftPaddleUpper | UP
+
+Input sample @2788433700 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.07, 0.00, 0.00) rad/s
+  Accelerometer: (0.17, 8.03, -5.47) m/s^2
+Button event @2818412600 ns | instance=1 | misc5 | UP
+Button event @2951502700 ns | instance=1 | LeftPaddleUpper | DOWN
+Button event @2996515100 ns | instance=1 | misc5 | DOWN
+
+Input sample @3039088000 ns
+  Buttons down: LeftPaddleUpper
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.02 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.03, 0.00, -0.01) rad/s
+  Accelerometer: (0.14, 8.25, -5.36) m/s^2
+Button event @3115620700 ns | instance=1 | LeftPaddleUpper | UP
+
+Input sample @3290253200 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.02, 0.00, -0.00) rad/s
+  Accelerometer: (0.16, 8.02, -5.60) m/s^2
+Button event @3330765500 ns | instance=1 | LeftPaddleLower | DOWN
+Button event @3512405900 ns | instance=1 | LeftPaddleLower | UP
+
+Input sample @3541460900 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.07, 0.00, 0.00) rad/s
+  Accelerometer: (0.12, 7.88, -5.42) m/s^2
+Button event @3680514600 ns | instance=1 | LeftPaddleLower | DOWN
+
+Input sample @3792207500 ns
+  Buttons down: LeftPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.00, 0.00, 0.00) rad/s
+  Accelerometer: (0.19, 8.08, -5.54) m/s^2
+Button event @3843638800 ns | instance=1 | LeftPaddleLower | UP
+Button event @4033256500 ns | instance=1 | LeftPaddleLower | DOWN
+
+Input sample @4042262900 ns
+  Buttons down: LeftPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.16, 0.06, -0.07) rad/s
+  Accelerometer: (0.03, 8.39, -5.24) m/s^2
+Button event @4192421100 ns | instance=1 | LeftPaddleLower | UP
+
+Input sample @4292453600 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.06, -0.01, 0.01) rad/s
+  Accelerometer: (0.26, 8.06, -5.59) m/s^2
+Button event @4406995500 ns | instance=1 | LeftPaddleLower | DOWN
+
+Input sample @4543603600 ns
+  Buttons down: LeftPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.01, 0.00, 0.01) rad/s
+  Accelerometer: (0.19, 7.96, -5.69) m/s^2
+Button event @4557092900 ns | instance=1 | LeftPaddleLower | UP
+
+Input sample @4793772400 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.02, -0.00, 0.00) rad/s
+  Accelerometer: (0.21, 8.04, -5.54) m/s^2
+Button event @4926389000 ns | instance=1 | RightPaddleUpper | DOWN
+Button event @4953351600 ns | instance=1 | misc5 | UP
+
+Input sample @5043912300 ns
+  Buttons down: RightPaddleUpper
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.09, 0.00, -0.01) rad/s
+  Accelerometer: (0.19, 7.92, -5.76) m/s^2
+Button event @5109438300 ns | instance=1 | RightPaddleUpper | UP
+Button event @5267556800 ns | instance=1 | RightPaddleUpper | DOWN
+
+Input sample @5295083800 ns
+  Buttons down: RightPaddleUpper
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.16, 0.01, -0.01) rad/s
+  Accelerometer: (0.10, 7.91, -5.68) m/s^2
+Button event @5434652600 ns | instance=1 | RightPaddleUpper | UP
+Button event @5489680500 ns | instance=1 | misc5 | DOWN
+
+Input sample @5546227100 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.09, 0.00, 0.00) rad/s
+  Accelerometer: (0.20, 8.35, -5.12) m/s^2
+Button event @5628760400 ns | instance=1 | RightPaddleUpper | DOWN
+Button event @5763332500 ns | instance=1 | RightPaddleUpper | UP
+
+Input sample @5797392200 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.10, -0.00, 0.00) rad/s
+  Accelerometer: (0.20, 8.23, -5.20) m/s^2
+Button event @6000976000 ns | instance=1 | RightPaddleUpper | DOWN
+
+Input sample @6048522800 ns
+  Buttons down: RightPaddleUpper
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.30, 0.07, -0.04) rad/s
+  Accelerometer: (0.17, 7.77, -5.80) m/s^2
+Button event @6157083500 ns | instance=1 | RightPaddleUpper | UP
+
+Input sample @6299669300 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.03 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.04, -0.01, 0.10) rad/s
+  Accelerometer: (0.22, 8.30, -5.28) m/s^2
+Button event @6301160600 ns | instance=1 | RightPaddleLower | DOWN
+Button event @6499786500 ns | instance=1 | RightPaddleLower | UP
+
+Input sample @6549836100 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.02 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.03, -0.04, -0.02) rad/s
+  Accelerometer: (0.20, 8.32, -5.29) m/s^2
+Button event @6692902100 ns | instance=1 | RightPaddleLower | DOWN
+
+Input sample @6799977600 ns
+  Buttons down: RightPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.04, 0.02, -0.01) rad/s
+  Accelerometer: (0.31, 8.16, -5.22) m/s^2
+Button event @6883019100 ns | instance=1 | RightPaddleLower | UP
+
+Input sample @7050645700 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.01, -0.04, 0.08) rad/s
+  Accelerometer: (0.22, 8.54, -5.15) m/s^2
+Button event @7079133000 ns | instance=1 | RightPaddleLower | DOWN
+Button event @7208719000 ns | instance=1 | RightPaddleLower | UP
+
+Input sample @7300792500 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.01, -0.01, -0.01) rad/s
+  Accelerometer: (0.19, 8.22, -5.32) m/s^2
+Button event @7424346700 ns | instance=1 | RightPaddleLower | DOWN
+
+Input sample @7550929300 ns
+  Buttons down: RightPaddleLower
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=down RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.05, 0.02, -0.01) rad/s
+  Accelerometer: (0.35, 7.95, -5.47) m/s^2
+Button event @7620456700 ns | instance=1 | RightPaddleLower | UP
+Button event @7723012000 ns | instance=1 | misc5 | UP
+
+Input sample @7801576100 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=down
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.05, -0.01, -0.01) rad/s
+  Accelerometer: (0.63, 8.64, -4.24) m/s^2
+Button event @7883119500 ns | instance=1 | misc6 | UP
+
+Input sample @8051755600 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.72, 0.02, -0.01) rad/s
+  Accelerometer: (0.41, 8.69, -3.67) m/s^2
+
+Input sample @8302422100 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.51, 0.01, -0.01) rad/s
+  Accelerometer: (0.36, 9.68, -0.14) m/s^2
+
+Input sample @8552596500 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.52, 0.15, -0.02) rad/s
+  Accelerometer: (0.66, 9.48, 1.39) m/s^2
+
+Input sample @8803284900 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (-0.39, 0.01, -0.00) rad/s
+  Accelerometer: (0.14, 9.77, 1.67) m/s^2
+
+Input sample @9054426700 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=-0.01 LeftY=-0.03 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.00, 0.00, 0.00) rad/s
+  Accelerometer: (0.16, 9.66, 1.78) m/s^2
+
+Input sample @9304553500 ns
+  Buttons down: none
+  Steam controls: QAM=up LeftTouchpadClick=up RightTouchpadClick=up
+    LeftStickTouch=up RightStickTouch=up
+    LeftGripTouch=up RightGripTouch=up
+  Axes: LeftX=-0.01 LeftY=-0.04 RightX=0.00 RightY=-0.04 LeftTrigger=0.00 RightTrigger=0.00
+  Touchpad 0: no touch
+  Touchpad 1: no touch
+  Gyro: (0.00, 0.00, 0.00) rad/s
+  Accelerometer: (0.16, 9.64, 1.75) m/s^2
+
+Paddle event totals:
+  LeftPaddleUpper: DOWN=4 UP=4
+  LeftPaddleLower: DOWN=4 UP=4
+  RightPaddleUpper: DOWN=4 UP=4
+  RightPaddleLower: DOWN=4 UP=4
+Probe stopped.

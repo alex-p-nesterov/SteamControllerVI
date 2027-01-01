@@ -1,8 +1,8 @@
 # Roadmap разработки SteamControllerVI
 
-Дата сверки с исходным кодом: 2026-12-27.
+Дата сверки с исходным кодом: 2026-12-30.
 
-Этот документ задаёт порядок реализации. Статус отражает код в ветке `main`, а не проектные примеры или планы. Этап считается завершённым только после выполнения его критериев приёмки.
+Этот документ задаёт порядок реализации. В нём отдельно указано, что уже есть в `main`, что добавлено в feature-ветке и что подтверждено только аппаратными испытаниями. Этап считается завершённым только после выполнения всех критериев приёмки.
 
 ## Текущее состояние
 
@@ -21,7 +21,7 @@
 
 Это не означает, что контроллер уже обнаруживается или управляет игрой.
 
-**Не реализовано:** SDL3/HID backend, device discovery, нормализованное состояние, Mapper, GameControlSink, camera hook, Event Bus bridge, Luau UI и hardware integration.
+В `main` на момент начала этой фазы оставались не реализованы SDL3 backend и все последующие этапы. В `feature/sdl3-input-backend` добавлены SDL 3.4.22 backend, модель состояния и standalone probe. Физическая проверка контроллера, Normalizer, Mapper, GameControlSink, camera hook, Event Bus bridge и Luau UI всё ещё не завершены.
 
 ### Тестовая инфраструктура
 
@@ -32,31 +32,51 @@
 - `tests/CMakeLists.txt` — единый список test sources, CTest registration и опциональные sanitizers;
 - `tests/README.md` — структура, правила и план тестов для будущих модулей.
 
-CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Пока реальные unit tests покрывают только configuration module. Остальные слои описаны как план, а не как существующие проверки.
+CI выполняет Windows x64 build/plugin tests и отдельный Clang ASan/UBSan run для portable native tests. Unit tests покрывают configuration, pure axis/touch conversion и Steam Triton semantic decoding. Decoder tests проверяют точное определение семейства, QAM, оба клика тачпадов, касания стиков и Grip Sense, а также подавление generic aliases. Полный SDL adapter, физическая матрица контроллера, Normalizer, Mapper, VISE bridge и game output пока не имеют integration/hardware acceptance.
 
 ## План этапов
 
 ### Этап 1 — Device discovery POC
 
-**Работы**
-- Подключить SDL3 3.4.22 к native target. Проверить runtime version.
-- Инициализировать gamepad subsystem и перечислить устройства.
-- Определить Steam Controller (2026) без жёсткой привязки только к VID/PID.
-- Открыть устройство и получить name, identity, mapping и доступные capabilities.
-- Проверить USB-C, Puck 2.4 GHz и Bluetooth.
-- Проверить Steam Client running/closed, disconnect и reconnect.
+**Статус: код backend и probe реализованы в `feature/sdl3-input-backend`; физическая приёмка не завершена.**
+
+**Реализовано в feature-ветке**
+- SDL 3.4.22 подключён как закреплённая статическая CMake-зависимость с SHA-256.
+- Реализован `Sdl3Backend`: initialize/shutdown, enumeration, open/close, capability probe и polling.
+- Добавлена SDL-независимая модель `DeviceInfo`, `BackendCapabilities` и `ControllerSample`.
+- Читаются стандартные кнопки, четыре независимых paddle enum, стики, триггеры, доступные пальцы двух тачпадов, pressure, gyro и accelerometer.
+- Добавлена standalone-утилита `scvi_input_probe` для listing и живой диагностики.
+- Добавлены unit tests для axis normalization, finite touch samples и Steam Triton semantic mapping.
+- CI настроен собирать и публиковать отдельный Windows x64 probe artifact.
+
+**Ограничения текущего POC**
+- `scvi_input_probe` проверяет SDL mapping, а не удостоверяет личность устройства по жёсткой VID/PID allowlist.
+- В SDL 3.4.22 нет public typed CapSense API, но backend декодирует mapped MISC3–MISC6 для Steam Triton в отдельные цифровые состояния касания стиков и Grip Sense. Raw capacitance не доступна.
+- Вибрация только инспектируется по capability; команды rumble/HD haptics не отправляются.
+- Backend пока не подключён к lifecycle VISE plugin и не передаёт команды в GTA VI.
+
+**Оставшиеся работы**
+- Выполнить hardware matrix: USB-C, Puck 2.4 GHz и Bluetooth.
+- Повторить проверки при запущенном и закрытом Steam Client.
+- Физически проверить соответствие кнопок, порядок paddle, оси, touchpad indices, sensor axes/units и pressure range.
+- Проверить disconnect/reconnect минимум 10 раз для каждого connection mode.
+- Записать версию Windows, SDL, firmware и фактические runtime capabilities.
 
 **План тестирования**
-- Unit: device selection logic получает список описаний устройств и выбирает допустимое устройство без SDL handle.
-- Contract: fake backend проверяет open/update/close и обработку ошибок, когда появится `IInputBackend`.
-- SDL integration: no-device, virtual gamepad, open failure, device removed и reconnect.
+- Unit: axis conversion, finite touch sample и Steam Triton VID/PID/semantic mapping/alias suppression проверки уже добавлены.
+- Contract: fake backend проверяет open/update/close и обработку ошибок после выделения backend interface.
+- SDL integration: no-device, virtual gamepad, open failure, device removed и reconnect — ещё не выполнены.
 - Hardware: реальные USB-C, Puck 2.4 GHz и Bluetooth. Virtual gamepad не заменяет проверку Steam Controller.
 
 **Критерии приёмки**
-- Устройство обнаруживается и закрывается без утечек и зависаний.
-- Reconnect работает.
-- Для каждого режима подключения сохранён проверенный список capabilities.
-- Отсутствие контроллера не мешает загрузке плагина.
+- [x] Backend может инициализировать SDL Gamepad subsystem и перечислить SDL gamepads.
+- [x] Backend открывает и закрывает один выбранный handle.
+- [x] Backend формирует runtime capabilities и samples для доступных SDL полей.
+- [x] При disconnect output sample очищается и device handle закрывается.
+- [ ] Устройство обнаруживается и закрывается на реальном Steam Controller во всех заявленных режимах.
+- [ ] Reconnect проходит аппаратную проверку.
+- [ ] Для каждого режима подключения сохранён и проверен список capabilities.
+- [ ] Отсутствие контроллера не мешает загрузке VISE плагина.
 
 ### Этап 2 — Normalized controller state
 
@@ -198,7 +218,7 @@ CI выполняет Windows x64 build/plugin tests и отдельный Clang
 
 ## Тестовые gates
 
-Текущий CI подтверждает компиляцию Windows plugin, выполнение существующих config tests и выполнение portable native tests под ASan/UBSan. Он не подтверждает работу SDL, VISE runtime, camera hook, GameControlSink или физического контроллера.
+CI на feature-ветке должен подтвердить компиляцию Windows plugin, SDL backend и standalone probe, выполнение unit tests и portable ASan/UBSan tests. Даже успешный CI не подтверждает работу VISE runtime, transport конкретного Steam Controller, camera hook, GameControlSink или физического контроллера.
 
 Новые production modules должны добавлять unit/contract tests в том же commit. Integration и hardware tests добавляются, когда появляется реальная среда их запуска. Каждый test layer должен иметь отдельные критерии приёмки и точный отчёт о том, где он выполнялся.
 

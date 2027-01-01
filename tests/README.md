@@ -12,7 +12,7 @@ tests/
       controller_config_tests.cpp
     mapper/        # Add tests with the Mapper implementation.
     normalizer/    # Add tests with normalized state and calibration.
-    backend/       # Add tests for backend contracts and SDL adapters.
+    backend/       # Input conversion and Steam Triton mapping tests are implemented; add backend contracts here.
   integration/
     backend/      # SDL adapter integration; requires the backend implementation.
     vise/          # Requires a VISE runtime or a documented host test double.
@@ -20,7 +20,7 @@ tests/
   hardware/        # Manual/automated test records for physical controllers.
 ```
 
-Only the current source files are built. Add each new test source explicitly to `SCVI_TEST_SOURCES` in `tests/CMakeLists.txt`. Do not add empty or speculative production interfaces only to make a test compile.
+Only the current source files are built. `unit/backend/input_values_tests.cpp` tests pure axis/touch conversion. `unit/backend/steam_controller_mapping_tests.cpp` covers Steam Triton VID/PID classification, typed decoding of QAM/touchpad/stick/grip signals, generic-button alias suppression and the guarantee that generic gamepads are not rewritten. The SDL adapter itself is built by Windows CI, but device integration and physical hardware behavior remain unverified. Add each new test source explicitly to `SCVI_TEST_SOURCES` in `tests/CMakeLists.txt`. Do not add empty or speculative production interfaces only to make a test compile.
 
 ## Test runner
 
@@ -87,14 +87,24 @@ A test must target behavior in implemented code. When the related module does no
 - Profile/layer changes and reset behavior.
 - Disconnect releases all logical actions.
 
-### SDL backend (add with implementation)
+### Input values and Steam Triton mapping (implemented)
+
+- Symmetric stick axis conversion across -32768..32767.
+- Trigger conversion across 0..32767, with negative values clamped to zero.
+- Rejection of non-finite touch coordinates and pressure.
+- Exact Steam Triton VID/PID family recognition.
+- Mapped MISC/TOUCHPAD button decoding into QAM, left/right touchpad clicks, left/right stick touch and left/right Grip Sense.
+- Suppression of the seven promoted aliases from the generic button array.
+- Generic SDL gamepads keep their original Misc button semantics.
+
+### SDL backend integration (pending)
 
 - No controller present.
-- Supported and unsupported device identity.
 - Open failure and partial capability sets.
 - Device removal/reconnect.
 - Handle ownership and exactly-once close.
 - Touchpad, sensor, paddle and rumble capability mapping.
+- SDL virtual gamepad test for button/axis mapping where supported.
 
 ### VISE bridge (add with implementation)
 
@@ -115,7 +125,7 @@ A test must target behavior in implemented code. When the related module does no
 
 ## CI and local commands
 
-Windows CI builds the plugin and runs this suite with MSVC warnings treated as errors.
+Windows CI builds the plugin, SDL backend and standalone `scvi_input_probe`, and runs this suite with MSVC warnings treated as errors. It publishes the probe as a separate artifact. This proves compilation only; it does not prove that a physical Steam Controller was attached.
 
 A separate portable CI job runs the same native unit suite with AddressSanitizer and UndefinedBehaviorSanitizer:
 
